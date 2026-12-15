@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İksir Atölyesi — Büyücü Dükkânı</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #130b24;
+      --bg-panel: rgba(29, 17, 52, 0.88);
+      --border-gold: #e0b354;
+      --accent-purple: #9b5de5;
+      --accent-pink: #f15bb5;
+      --accent-cyan: #00bbf9;
+      --accent-green: #00f5d4;
+      --text-light: #fdf6e3;
+    }
+
+    * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 50% 35%, #2b1654 0%, #140b29 65%, #0a0514 100%);
+      color: var(--text-light);
+      font-family: 'Quicksand', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 24px;
+      background: rgba(12, 6, 26, 0.85);
+      border-bottom: 2px solid rgba(224, 179, 84, 0.4);
+      z-index: 20;
+    }
+
+    .logo {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.55rem;
+      color: var(--border-gold);
+      text-shadow: 0 0 12px rgba(224, 179, 84, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stats-bar { display: flex; gap: 14px; align-items: center; }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(224, 179, 84, 0.45);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #e0b354, #b88428);
+      color: #1a0f00;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 14px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(224, 179, 84, 0.35);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn:active { transform: translateY(1px); }
+    .btn-purple { background: linear-gradient(135deg, #9b5de5, #6c2bd9); color: #fff; box-shadow: 0 4px 12px rgba(155, 93, 229, 0.4); }
+    .btn-danger { background: linear-gradient(135deg, #f15bb5, #b5179e); color: #fff; }
+
+    .workshop {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 310px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border-right: 1px solid rgba(224, 179, 84, 0.25);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 15;
+      backdrop-filter: blur(8px);
+      overflow-y: auto;
+    }
+
+    .panel.right { border-right: none; border-left: 1px solid rgba(224, 179, 84, 0.25); }
+
+    .panel-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.08rem;
+      color: var(--border-gold);
+      border-bottom: 1px dashed rgba(224, 179, 84, 0.35);
+      padding-bottom: 6px;
+      text-align: center;
+    }
+
+    .witch-card {
+      background: radial-gradient(circle at 50% 30%, rgba(155, 93, 229, 0.25), rgba(18, 10, 36, 0.9));
+      border: 1px solid rgba(224, 179, 84, 0.4);
+      border-radius: 18px;
+      padding: 10px;
+      text-align: center;
+      position: relative;
+    }
+
+    .witch-speech {
+      background: #fff8e7;
+      color: #2c1810;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 6px;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .witch-speech::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 8px solid #fff8e7;
+    }
+
+    .customer-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(241, 91, 181, 0.45);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .customer-header { display: flex; align-items: center; gap: 10px; }
+
+    .customer-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f15bb5, #fee440);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      flex-shrink: 0;
+      border: 2px solid #fff;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .customer-request {
+      background: rgba(15, 8, 30, 0.75);
+      border-left: 3px solid var(--accent-pink);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: #f8edeb;
+    }
+
+    .ingredients-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .ing-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 8px;
+      color: var(--text-light);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .ing-btn:hover {
+      background: rgba(224, 179, 84, 0.16);
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+    }
+
+    .ing-icon { font-size: 1.65rem; }
+    .ing-name { font-size: 0.8rem; font-weight: 700; }
+    .ing-tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 8px; opacity: 0.9; font-weight: 600; }
+
+    .cauldron-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #physics-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #physics-canvas:active { cursor: grabbing; }
+
+    .cauldron-hud {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 12;
+      width: 90%;
+      max-width: 440px;
+      pointer-events: none;
+    }
+
+    .cauldron-contents {
+      background: rgba(15, 8, 32, 0.85);
+      border: 1px solid rgba(224, 179, 84, 0.5);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .cauldron-actions { display: flex; gap: 10px; pointer-events: auto; }
+
+    .hint-pill {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: #d8c8ff;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 3, 18, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .grimoire {
+      background: #23143d;
+      border: 2px solid var(--border-gold);
+      border-radius: 22px;
+      width: 92%;
+      max-width: 680px;
+      max-height: 82vh;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+
+    .recipe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow-y: auto; padding-right: 4px; }
+
+    .recipe-item {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px;
+      border-left: 5px solid #fff;
+    }
+
+    .recipe-item h4 { font-size: 0.96rem; margin-bottom: 4px; }
+    .recipe-item p { font-size: 0.8rem; opacity: 0.85; margin-bottom: 6px; }
+    .recipe-combo { font-size: 0.78rem; background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 8px; display: inline-block; }
+
+    @keyframes floatWitch {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .witch-svg { animation: floatWitch 3.2s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🔮 İksir Atölyesi</div>
+    <div class="stats-bar">
+      <div class="badge">🪙 Altın: <span id="gold-count">50</span></div>
+      <div class="badge">⭐ Şöhret: <span id="rep-count">1</span></div>
+      <button class="btn btn-purple" id="btn-grimoire">📖 Büyü Kitabı</button>
+      <button class="btn" id="btn-sound">🔊 Ses: Açık</button>
+    </div>
+  </header>
+
+  <main class="workshop">
+    <aside class="panel">
+      <div class="panel-title">Büyücü Nine & Müşteri</div>
+
+      <div class="witch-card">
+        <svg class="witch-svg" width="132" height="128" viewBox="0 0 140 135">
+          <ellipse cx="70" cy="44" rx="54" ry="12" fill="#2d1457" stroke="#e0b354" stroke-width="2"/>
+          <path d="M36 42 L68 6 L96 42 Z" fill="#3c1b75" stroke="#e0b354" stroke-width="2"/>
+          <path d="M41 37 Q68 43 93 37 L95 42 Q68 48 39 42 Z" fill="#f15bb5"/>
+          <rect x="63" y="35" width="10" height="9" rx="2" fill="none" stroke="#fee440" stroke-width="2"/>
+          <circle cx="42" cy="74" r="14" fill="#e5e5e5"/>
+          <circle cx="98" cy="74" r="14" fill="#e5e5e5"/>
+          <circle cx="38" cy="86" r="11" fill="#d4d4d4"/>
+          <circle cx="102" cy="86" r="11" fill="#d4d4d4"/>
+          <path d="M40 94 Q70 86 100 94 L108 130 L32 130 Z" fill="#4a1d8c" stroke="#e0b354" stroke-width="2"/>
+          <path d="M58 93 L70 112 L82 93 Z" fill="#9b5de5"/>
+          <circle cx="70" cy="72" r="27" fill="#ffdfc4"/>
+          <circle cx="51" cy="78" r="5" fill="#ff9ebb" opacity="0.7"/>
+          <circle cx="89" cy="78" r="5" fill="#ff9ebb" opacity="0.7"/>
+          <circle cx="59" cy="68" r="9.5" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
+          <circle cx="81" cy="68" r="9.5" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
+          <circle cx="60" cy="68" r="5.5" fill="#5e2bff"/>
+          <circle cx="80" cy="68" r="5.5" fill="#5e2bff"/>
+          <circle cx="62" cy="65" r="2.2" fill="#ffffff"/>
+          <circle cx="82" cy="65" r="2.2" fill="#ffffff"/>
+          <ellipse cx="70" cy="75" rx="4" ry="3" fill="#f4b897"/>
+          <path d="M62 84 Q70 91 78 84" fill="none" stroke="#7a3e26" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="114" cy="112" r="7" fill="#ffdfc4"/>
+          <line x1="114" y1="62" x2="114" y2="132" stroke="#8d5524" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="114" cy="58" r="7" fill="#00f5d4" opacity="0.9"/>
+        </svg>
+        <div class="witch-speech" id="witch-speech">
+          "Hoş geldin evladım! Malzemeleri tezgâha çıkar, sürükleyip kazana at!"
+        </div>
+      </div>
+
+      <div class="panel-title">Dükkândaki Müşteri</div>
+      <div class="customer-box">
+        <div class="customer-header">
+          <div class="customer-avatar" id="cust-avatar">🧝‍♀️</div>
+          <div>
+            <div style="font-weight:700; font-size:0.98rem;" id="cust-name">Orman Perisi Lale</div>
+            <div style="font-size:0.76rem; color:#fee440;" id="cust-reward">Ödül: +35 Altın</div>
+          </div>
+        </div>
+        <div class="customer-request" id="cust-request">
+          "Büyücü Nine! Ablam çok zayıf kaldı, biraz tombullaşsın ve üstelik minnoş bir kediye benzesin istiyorum!"
+        </div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button class="btn" style="flex:1;" id="btn-serve" disabled>🧪 İksiri Sun</button>
+          <button class="btn btn-danger" id="btn-skip" title="Yeni Müşteri Çağır">⏭️</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="cauldron-stage" id="stage-container">
+      <div class="hint-pill">✨ Sağdan malzeme seç, havadaki malzemeleri tutup kazanın içine bırak!</div>
+      <canvas id="physics-canvas"></canvas>
+
+      <div class="cauldron-hud">
+        <div class="cauldron-contents" id="cauldron-list">
+          <span>Kazan boş (0/3 malzeme)</span>
+        </div>
+        <div class="cauldron-actions">
+          <button class="btn btn-purple" id="btn-brew">🔥 Karıştır & Kaynat</button>
+          <button class="btn btn-danger" id="btn-clear">💧 Kazanı Boşalt</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel right">
+      <div class="panel-title">Büyü Malzemeleri</div>
+      <p style="font-size:0.78rem; text-align:center; opacity:0.85;">
+        Tıklayınca tezgâha düşer. Sürükleyip kazana bırak!
+      </p>
+      <div class="ingredients-grid" id="ingredients-grid"></div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="grimoire-modal">
+    <div class="grimoire">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-family:'Cinzel Decorative', cursive; color:var(--border-gold);">📖 Kadim İksir Tarifleri</h2>
+        <button class="btn btn-danger" id="btn-close-grimoire">Kapat ✕</button>
+      </div>
+      <p style="font-size:0.85rem; opacity:0.9;">
+        Kazana <b>2 veya 3 malzeme</b> atıp kaynattığında farklı renklerde büyüler elde edersin. Farklı kombinasyonlar gizli iksirler de üretir!
+      </p>
+      <div class="recipe-list" id="recipe-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const INGREDIENTS = [
+      { id: 'cat_whisker', name: 'Kedi Bıyığı', emoji: '🐱', color: '#ff9ebb', tag: 'Dönüşüm', tagBg: '#b5179e' },
+      { id: 'honey_puff', name: 'Bal Kabağı Özü', emoji: '🎃', color: '#ff9f1c', tag: 'Tombulluk', tagBg: '#d97706' },
+      { id: 'star_dust', name: 'Yıldız Tozu', emoji: '✨', color: '#fee440', tag: 'Parıltı', tagBg: '#ca8a04' },
+      { id: 'frog_eye', name: 'Kurbağa Gözü', emoji: '🐸', color: '#38b000', tag: 'Zıplama', tagBg: '#15803d' },
+      { id: 'moon_dew', name: 'Ay Çiyi', emoji: '💧', color: '#00bbf9', tag: 'Görünmezlik', tagBg: '#0369a1' },
+      { id: 'dragon_pepper', name: 'Ejder Biberi', emoji: '🌶️', color: '#ff3366', tag: 'Ateş', tagBg: '#be123c' },
+      { id: 'love_petal', name: 'Gül Yaprağı', emoji: '🌹', color: '#f15bb5', tag: 'Sevgi', tagBg: '#be185d' },
+      { id: 'cloud_cotton', name: 'Bulut Pamuğu', emoji: '☁️', color: '#e0fbfc', tag: 'Uçuş', tagBg: '#475569' }
+    ];
+
+    const RECIPES = [
+      {
+        id: 'chubby_cat',
+        name: 'Tombul Pisi İksiri',
+        color: '#ff70a6',
+        ingredients: ['cat_whisker', 'honey_puff'],
+        desc: 'İçeni anında pofuduk, tombul ve kulaklı sevimli bir kediye dönüştürür!'
+      },
+      {
+        id: 'invisibility',
+        name: 'Hayalet Sis İksiri',
+        color: '#00bbf9',
+        ingredients: ['moon_dew', 'cloud_cotton'],
+        desc: 'Kişiyi 1 saat boyunca tamamen görünmez ve tüy gibi hafif yapar.'
+      },
+      {
+        id: 'fire_breath',
+        name: 'Ejder Nefesi İksiri',
+        color: '#ff2a5f',
+        ingredients: ['dragon_pepper', 'star_dust'],
+        desc: 'Ağızdan kıvılcımlar saçtırır ve buz tutmuş kalpleri bile ısıtır.'
+      },
+      {
+        id: 'super_jump',
+        name: 'Zıpzıp Kurbağa İksiri',
+        color: '#38b000',
+        ingredients: ['frog_eye', 'cloud_cotton'],
+        desc: 'Bacaklara yay gücü verir, tek sıçrayışta çatılara çıkartır.'
+      },
+      {
+        id: 'love_charm',
+        name: 'Pembe Kalp İksiri',
+        color: '#f15bb5',
+        ingredients: ['love_petal', 'star_dust'],
+        desc: 'Etrafa kalpler saçtırır ve herkesin yüzünde tatlı bir gülümseme bırakır.'
+      },
+      {
+        id: 'chubby_frog',
+        name: 'Şişko Kurbağa İksiri',
+        color: '#8ac926',
+        ingredients: ['frog_eye', 'honey_puff'],
+        desc: 'İçeni göbekli, neşeli ve şarkı söyleyen dev bir kurbağaya çevirir.'
+      }
+    ];
+
+    const CUSTOMERS = [
+      {
+        name: 'Kasabalı Elif',
+        avatar: '👧',
+        transformedAvatar: '🐱',
+        reward: 45,
+        targetRecipe: 'chubby_cat',
+        request: '"Büyücü Nine! Ablam çok zayıf kaldı, biraz şişmanlasın ve üstelik minnoş bir kediye benzesin istiyorum!"',
+        successLine: '"Miyavvv! Ablam hem tombul hem de aşırı tatlı bir pisi oldu, harikasın Nine!"'
+      },
+      {
+        name: 'Utangaç Ozan',
+        avatar: '🧑',
+        transformedAvatar: '👻',
+        reward: 40,
+        targetRecipe: 'invisibility',
+        request: '"Sahnede çok heyecanlanıyorum Nine... Beni görünmez yapacak gök mavisi bir iksir hazırlayabilir misin?"',
+        successLine: '"Vay canına, ellerimi bile göremiyorum! Kimse fark etmeden sahneden kaçabilirim!"'
+      },
+      {
+        name: 'Şövalye Berk',
+        avatar: '🛡️',
+        transformedAvatar: '🐉',
+        reward: 50,
+        targetRecipe: 'fire_breath',
+        request: '"Kuzey dağları çok soğuk! Ağzımdan ejderha gibi ateş püskürtecek kıpkırmızı bir büyü lazım!"',
+        successLine: '"HOOH! Harika sıcaklık! Artık hiçbir buz dağı beni durduramaz!"'
+      },
+      {
+        name: 'Akrobat Mina',
+        avatar: '🤸‍♀️',
+        transformedAvatar: '🐸',
+        reward: 40,
+        targetRecipe: 'super_jump',
+        request: '"Sirk gösterisinde en yüksek trapeze tek zıplayışta ulaşmam gerek! Zıplama iksirin var mı?"',
+        successLine: '"Zııııp! Tavana değdim resmen! Bacaklarım yay gibi oldu!"'
+      },
+      {
+        name: 'Şair Kerem',
+        avatar: '🎻',
+        transformedAvatar: '😍',
+        reward: 45,
+        targetRecipe: 'love_charm',
+        request: '"Sevdiğim kıza şiir okuyacağım ama etrafımıza pembe parıltılar ve sevgi havası yayılsın istiyorum!"',
+        successLine: '"Her yerden pembe kalpler uçuşuyor! Kesinlikle evet diyecek!"'
+      }
+    ];
+
+    let soundEnabled = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    const dummyHowl = new Howl({
+      src: ['data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'],
+      volume: 0.01
+    });
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      dummyHowl.play();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'drop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === 'splash') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.32);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.34);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      } else if (type === 'brew') {
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, now + idx * 0.09);
+          g.gain.setValueAtTime(0.16, now + idx * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.09 + 0.35);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now + idx * 0.09);
+          o.stop(now + idx * 0.09 + 0.35);
+        });
+      } else if (type === 'success') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + idx * 0.1);
+          g.gain.setValueAtTime(0.2, now + idx * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.1 + 0.45);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now + idx * 0.1);
+          o.stop(now + idx * 0.1 + 0.45);
+        });
+      }
+    }
+
+    let gold = 50;
+    let rep = 1;
+    let cauldronItems = [];
+    let brewedPotion = null;
+    let liquidColor = '#7b2cbf';
+    let targetLiquidColor = '#7b2cbf';
+    let currentCustomerIndex = 0;
+    let bubbles = [];
+
+    const { Engine, Render, Runner, Bodies, Composite, Mouse, MouseConstraint, Events } = Matter;
+    const stage = document.getElementById('stage-container');
+    const canvas = document.getElementById('physics-canvas');
+
+    const engine = Engine.create();
+    const world = engine.world;
+    engine.gravity.y = 0.85;
+
+    let width = stage.clientWidth;
+    let height = stage.clientHeight;
+    canvas.width = width;
+    canvas.height = height;
+
+    const render = Render.create({
+      canvas: canvas,
+      engine: engine,
+      options: {
+        width: width,
+        height: height,
+        wireframes: false,
+        background: 'transparent'
+      }
+    });
+
+    let cauldronPos = { x: width / 2, y: height - 185 };
+    const cauldronRadius = 92;
+
+    let walls = [];
+    function buildEnvironment() {
+      Composite.remove(world, walls);
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      canvas.width = width;
+      canvas.height = height;
+      render.options.width = width;
+      render.options.height = height;
+      cauldronPos = { x: width / 2, y: height - 185 };
+
+      const floor = Bodies.rectangle(width / 2, height - 95, width, 30, {
+        isStatic: true,
+        render: { fillStyle: '#241342' }
+      });
+      const leftWall = Bodies.rectangle(-15, height / 2, 30, height * 2, { isStatic: true, render: { visible: false } });
+      const rightWall = Bodies.rectangle(width + 15, height / 2, 30, height * 2, { isStatic: true, render: { visible: false } });
+
+      const cLeft = Bodies.rectangle(cauldronPos.x - 84, cauldronPos.y + 10, 16, 95, {
+        isStatic: true,
+        angle: -0.22,
+        render: { visible: false }
+      });
+      const cRight = Bodies.rectangle(cauldronPos.x + 84, cauldronPos.y + 10, 16, 95, {
+        isStatic: true,
+        angle: 0.22,
+        render: { visible: false }
+      });
+      const cBottom = Bodies.rectangle(cauldronPos.x, cauldronPos.y + 56, 140, 20, {
+        isStatic: true,
+        render: { visible: false }
+      });
+
+      walls = [floor, leftWall, rightWall, cLeft, cRight, cBottom];
+      Composite.add(world, walls);
+    }
+
+    buildEnvironment();
+    window.addEventListener('resize', buildEnvironment);
+
+    const mouse = Mouse.create(canvas);
+    const mouseConstraint = MouseConstraint.create(engine, {
+      mouse: mouse,
+      constraint: { stiffness: 0.2, render: { visible: false } }
+    });
+    Composite.add(world, mouseConstraint);
+    render.mouse = mouse;
+
+    function spawnIngredient(ing) {
+      playTone('drop');
+      const spawnX = cauldronPos.x + (Math.random() > 0.5 ? 1 : -1) * (135 + Math.random() * 65);
+      const body = Bodies.circle(spawnX, 75, 25, {
+        restitution: 0.55,
+        friction: 0.3,
+        density: 0.002,
+        render: {
+          fillStyle: ing.color,
+          strokeStyle: '#ffffff',
+          lineWidth: 2
+        }
+      });
+      body.ingredientData = ing;
+      Composite.add(world, body);
+    }
+
+    Events.on(engine, 'afterUpdate', () => {
+      const bodies = Composite.allBodies(world);
+      for (let i = bodies.length - 1; i >= 0; i--) {
+        const b = bodies[i];
+        if (!b.ingredientData) continue;
+
+        const dx = b.position.x - cauldronPos.x;
+        const dy = b.position.y - cauldronPos.y;
+        const inMouth = Math.abs(dx) < 68 && dy > -26 && dy < 38;
+
+        if (inMouth && mouseConstraint.body !== b) {
+          absorbIngredient(b);
+        }
+      }
+    });
+
+    function absorbIngredient(body) {
+      const ing = body.ingredientData;
+      Composite.remove(world, body);
+
+      if (cauldronItems.length >= 3) {
+        setWitchSpeech('"Kazan doldu evladım! Önce karıştır ya da kazanı boşalt."');
+        return;
+      }
+
+      cauldronItems.push(ing);
+      brewedPotion = null;
+      document.getElementById('btn-serve').disabled = true;
+      targetLiquidColor = ing.color;
+      playTone('splash');
+
+      for (let i = 0; i < 16; i++) {
+        bubbles.push({
+          x: cauldronPos.x + (Math.random() - 0.5) * 110,
+          y: cauldronPos.y - 10,
+          r: 4 + Math.random() * 8,
+          vy: 1.5 + Math.random() * 2.5,
+          color: ing.color,
+          alpha: 1
+        });
+      }
+
+      updateCauldronUI();
+      setWitchSpeech(`"Cumburlop! ${ing.name} kazana düştü! Mis gibi kokmaya başladı."`);
+    }
+
+    function hexToRgb(hex) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function lerpColor(a, b, t) {
+      const c1 = hexToRgb(a);
+      const c2 = hexToRgb(b);
+      const r = Math.round(c1.r + (c2.r - c1.r) * t);
+      const g = Math.round(c1.g + (c2.g - c1.g) * t);
+      const bl = Math.round(c1.b + (c2.b - c1.b) * t);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    Events.on(render, 'afterRender', () => {
+      const ctx = render.context;
+      const cx = cauldronPos.x;
+      const cy = cauldronPos.y;
+
+      const grad = ctx.createRadialGradient(cx, cy - 10, 15, cx, cy - 10, 145);
+      grad.addColorStop(0, targetLiquidColor + '55');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 10, 145, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.roundRect(cx - 64, cy + 56, 18, 28, 6);
+      ctx.roundRect(cx + 46, cy + 56, 18, 28, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#27272a';
+      ctx.strokeStyle = '#e0b354';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 6, cauldronRadius, 0.12 * Math.PI, 0.88 * Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = targetLiquidColor;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 14, 78, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#3f3f46';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 14, 83, 21, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (Math.random() < 0.25) {
+        bubbles.push({
+          x: cx + (Math.random() - 0.5) * 120,
+          y: cy - 16,
+          r: 3 + Math.random() * 5,
+          vy: 0.8 + Math.random() * 1.4,
+          color: targetLiquidColor,
+          alpha: 0.85
+        });
+      }
+
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.y -= b.vy;
+        b.alpha -= 0.015;
+        if (b.alpha <= 0) {
+          bubbles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = b.alpha;
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      const bodies = Composite.allBodies(world);
+      ctx.font = '26px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      bodies.forEach(b => {
+        if (!b.ingredientData) return;
+        ctx.save();
+        ctx.translate(b.position.x, b.position.y);
+        ctx.rotate(b.angle);
+        ctx.fillText(b.ingredientData.emoji, 0, 1);
+        ctx.restore();
+      });
+    });
+
+    Render.run(render);
+    const runner = Runner.create();
+    Runner.run(runner, engine);
+
+    function updateCauldronUI() {
+      const box = document.getElementById('cauldron-list');
+      if (brewedPotion) {
+        box.innerHTML = `<span style="color:${brewedPotion.color}; font-weight:700;">🧪 Hazır: ${brewedPotion.name}</span>`;
+        return;
+      }
+      if (cauldronItems.length === 0) {
+        box.innerHTML = `<span>Kazan boş (0/3 malzeme)</span>`;
+      } else {
+        const tags = cauldronItems.map(i => `<span>${i.emoji} ${i.name}</span>`).join(' + ');
+        box.innerHTML = `${tags} <small>(${cauldronItems.length}/3)</small>`;
+      }
+    }
+
+    function setWitchSpeech(text) {
+      document.getElementById('witch-speech').textContent = text;
+    }
+
+    function brewPotion() {
+      if (cauldronItems.length < 2) {
+        setWitchSpeech('"Evladım kazana en az 2 malzeme atmalısın ki büyü tutsun!"');
+        return;
+      }
+
+      playTone('brew');
+      const ids = cauldronItems.map(i => i.id);
+      let matched = RECIPES.find(r => r.ingredients.every(req => ids.includes(req)));
+
+      if (!matched) {
+        const mixColor = cauldronItems[cauldronItems.length - 1].color;
+        const adj = ['Parlak', 'Gizemli', 'Köpüklü', 'Sihirli', 'Tuhaf'][Math.floor(Math.random() * 5)];
+        const noun = ['Gökkuşağı', 'Bulut', 'Pırıltı', 'Şeker', 'Ayışığı'][Math.floor(Math.random() * 5)];
+        matched = {
+          id: 'custom_mix',
+          name: `${adj} ${noun} İksiri`,
+          color: mixColor,
+          desc: 'Deneysel bir karışım! İçeni neşelendirir ve saçlarını rengârenk parlatır.'
+        };
+      }
+
+      brewedPotion = matched;
+      targetLiquidColor = matched.color;
+      document.getElementById('btn-serve').disabled = false;
+
+      for (let i = 0; i < 32; i++) {
+        bubbles.push({
+          x: cauldronPos.x + (Math.random() - 0.5) * 140,
+          y: cauldronPos.y - 12,
+          r: 5 + Math.random() * 9,
+          vy: 2 + Math.random() * 3.5,
+          color: matched.color,
+          alpha: 1
+        });
+      }
+
+      updateCauldronUI();
+      setWitchSpeech(`"İşte oldu! ${matched.name} hazır! Müşteriye ikram edebilirsin."`);
+    }
+
+    function clearCauldron() {
+      cauldronItems = [];
+      brewedPotion = null;
+      targetLiquidColor = '#7b2cbf';
+      document.getElementById('btn-serve').disabled = true;
+      updateCauldronUI();
+      setWitchSpeech('"Kazanı pırıl pırıl temizledim. Yeni bir iksir yapalım!"');
+    }
+
+    function loadCustomer(index) {
+      const c = CUSTOMERS[index % CUSTOMERS.length];
+      const av = document.getElementById('cust-avatar');
+      av.textContent = c.avatar;
+      av.style.transform = 'scale(1)';
+      document.getElementById('cust-name').textContent = c.name;
+      document.getElementById('cust-reward').textContent = `Ödül: +${c.reward} Altın`;
+      document.getElementById('cust-request').textContent = c.request;
+    }
+
+    function serveCustomer() {
+      if (!brewedPotion) return;
+      const c = CUSTOMERS[currentCustomerIndex % CUSTOMERS.length];
+      const av = document.getElementById('cust-avatar');
+
+      if (brewedPotion.id === c.targetRecipe) {
+        playTone('success');
+        gold += c.reward;
+        rep += 1;
+        document.getElementById('gold-count').textContent = gold;
+        document.getElementById('rep-count').textContent = rep;
+
+        av.textContent = c.transformedAvatar;
+        av.style.transform = 'scale(1.22) rotate(8deg)';
+        document.getElementById('cust-request').textContent = c.successLine;
+        setWitchSpeech(`"Aferin benim çırağıma! Tam istediği ${brewedPotion.name} oldu!"`);
+
+        clearCauldron();
+        setTimeout(() => {
+          currentCustomerIndex++;
+          loadCustomer(currentCustomerIndex);
+        }, 2600);
+      } else {
+        playTone('splash');
+        av.textContent = '😵‍💫';
+        av.style.transform = 'scale(1.12)';
+        setWitchSpeech('"Eyvah! Bu müşterinin istediği iksir değil ama yine de çok eğlendi. Büyü Kitabı\'na göz at!"');
+        clearCauldron();
+      }
+    }
+
+    const grid = document.getElementById('ingredients-grid');
+    INGREDIENTS.forEach(ing => {
+      const btn = document.createElement('button');
+      btn.className = 'ing-btn';
+      btn.innerHTML = `
+        <span class="ing-icon">${ing.emoji}</span>
+        <span class="ing-name">${ing.name}</span>
+        <span class="ing-tag" style="background:${ing.tagBg};">${ing.tag}</span>
+      `;
+      btn.addEventListener('click', () => spawnIngredient(ing));
+      grid.appendChild(btn);
+    });
+
+    const recipeList = document.getElementById('recipe-list');
+    RECIPES.forEach(r => {
+      const ingNames = r.ingredients.map(id => {
+        const found = INGREDIENTS.find(x => x.id === id);
+        return `${found.emoji} ${found.name}`;
+      }).join(' + ');
+
+      const card = document.createElement('div');
+      card.className = 'recipe-item';
+      card.style.borderLeftColor = r.color;
+      card.innerHTML = `
+        <h4 style="color:${r.color};">${r.name}</h4>
+        <p>${r.desc}</p>
+        <div class="recipe-combo">${ingNames}</div>
+      `;
+      recipeList.appendChild(card);
+    });
+
+    document.getElementById('btn-brew').addEventListener('click', brewPotion);
+    document.getElementById('btn-clear').addEventListener('click', clearCauldron);
+    document.getElementById('btn-serve').addEventListener('click', serveCustomer);
+    document.getElementById('btn-skip').addEventListener('click', () => {
+      currentCustomerIndex++;
+      loadCustomer(currentCustomerIndex);
+      setWitchSpeech('"Sıradaki müşteri buyursun!"');
+    });
+
+    const modal = document.getElementById('grimoire-modal');
+    document.getElementById('btn-grimoire').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('btn-close-grimoire').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+    });
+
+    loadCustomer(0);
+    setTimeout(() => {
+      spawnIngredient(INGREDIENTS[0]);
+      spawnIngredient(INGREDIENTS[1]);
+    }, 450);
+  </script>
+</body>
+</html>
