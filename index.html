@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>İksir Atölyesi — Büyücü Dükkânı</title>
+  <title>Potion Workshop — Witch's Apothecary</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #130b24;
-      --bg-panel: rgba(29, 17, 52, 0.88);
+      --bg-dark: #120924;
+      --bg-panel: rgba(26, 15, 48, 0.9);
       --border-gold: #e0b354;
       --accent-purple: #9b5de5;
       --accent-pink: #f15bb5;
@@ -22,7 +22,7 @@
     * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at 50% 35%, #2b1654 0%, #140b29 65%, #0a0514 100%);
+      background: radial-gradient(circle at 50% 35%, #2a1454 0%, #130a26 65%, #080412 100%);
       color: var(--text-light);
       font-family: 'Quicksand', sans-serif;
       height: 100vh;
@@ -31,19 +31,84 @@
       flex-direction: column;
     }
 
+    /* INTRO SCREEN */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 40%, #311763 0%, #120824 75%, #070312 100%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .intro-lang-bar {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+    }
+
+    .intro-card {
+      background: rgba(24, 13, 46, 0.85);
+      border: 2px solid var(--border-gold);
+      border-radius: 28px;
+      padding: 32px 40px;
+      max-width: 540px;
+      box-shadow: 0 0 60px rgba(155, 93, 229, 0.45), inset 0 0 30px rgba(224, 179, 84, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .intro-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 2.3rem;
+      color: var(--border-gold);
+      text-shadow: 0 0 18px rgba(224, 179, 84, 0.7);
+    }
+
+    .intro-sub {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #ebd9ff;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #fee440, #e0b354, #f15bb5);
+      color: #1c0b2b;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 30px;
+      font-family: 'Cinzel Decorative', cursive;
+      font-weight: 900;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(241, 91, 181, 0.5);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 8px;
+    }
+    .btn-start:hover { transform: scale(1.06); box-shadow: 0 10px 32px rgba(254, 228, 64, 0.65); }
+
+    /* HEADER */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 24px;
-      background: rgba(12, 6, 26, 0.85);
-      border-bottom: 2px solid rgba(224, 179, 84, 0.4);
+      padding: 9px 22px;
+      background: rgba(10, 5, 22, 0.9);
+      border-bottom: 2px solid rgba(224, 179, 84, 0.45);
       z-index: 20;
     }
 
     .logo {
       font-family: 'Cinzel Decorative', cursive;
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       color: var(--border-gold);
       text-shadow: 0 0 12px rgba(224, 179, 84, 0.6);
       display: flex;
@@ -51,15 +116,15 @@
       gap: 10px;
     }
 
-    .stats-bar { display: flex; gap: 14px; align-items: center; }
+    .stats-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
     .badge {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(224, 179, 84, 0.45);
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: 20px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -69,96 +134,105 @@
       background: linear-gradient(135deg, #e0b354, #b88428);
       color: #1a0f00;
       border: none;
-      padding: 8px 16px;
-      border-radius: 14px;
+      padding: 7px 14px;
+      border-radius: 13px;
       font-family: 'Quicksand', sans-serif;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(224, 179, 84, 0.35);
+      box-shadow: 0 4px 12px rgba(224, 179, 84, 0.3);
       transition: transform 0.15s, filter 0.15s;
     }
-
-    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
-    .btn:active { transform: translateY(1px); }
-    .btn-purple { background: linear-gradient(135deg, #9b5de5, #6c2bd9); color: #fff; box-shadow: 0 4px 12px rgba(155, 93, 229, 0.4); }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-purple { background: linear-gradient(135deg, #9b5de5, #6c2bd9); color: #fff; }
+    .btn-cyan { background: linear-gradient(135deg, #00bbf9, #0077b6); color: #fff; }
     .btn-danger { background: linear-gradient(135deg, #f15bb5, #b5179e); color: #fff; }
+    .btn-lang { background: rgba(255,255,255,0.12); color: #fee440; border: 1px solid #e0b354; }
 
+    /* MAIN LAYOUT */
     .workshop {
       flex: 1;
       display: grid;
-      grid-template-columns: 310px 1fr 310px;
+      grid-template-columns: 315px 1fr 330px;
       position: relative;
       overflow: hidden;
     }
 
     .panel {
       background: var(--bg-panel);
-      border-right: 1px solid rgba(224, 179, 84, 0.25);
-      padding: 16px;
+      border-right: 1px solid rgba(224, 179, 84, 0.28);
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       z-index: 15;
       backdrop-filter: blur(8px);
       overflow-y: auto;
     }
 
-    .panel.right { border-right: none; border-left: 1px solid rgba(224, 179, 84, 0.25); }
+    .panel.right { border-right: none; border-left: 1px solid rgba(224, 179, 84, 0.28); }
 
     .panel-title {
       font-family: 'Cinzel Decorative', cursive;
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       color: var(--border-gold);
       border-bottom: 1px dashed rgba(224, 179, 84, 0.35);
-      padding-bottom: 6px;
+      padding-bottom: 5px;
       text-align: center;
     }
 
+    /* WITCH MASCOT */
     .witch-card {
-      background: radial-gradient(circle at 50% 30%, rgba(155, 93, 229, 0.25), rgba(18, 10, 36, 0.9));
-      border: 1px solid rgba(224, 179, 84, 0.4);
+      background: radial-gradient(circle at 50% 30%, rgba(155, 93, 229, 0.28), rgba(18, 10, 36, 0.92));
+      border: 1px solid rgba(224, 179, 84, 0.45);
       border-radius: 18px;
-      padding: 10px;
+      padding: 8px;
       text-align: center;
-      position: relative;
     }
 
     .witch-speech {
       background: #fff8e7;
       color: #2c1810;
       border-radius: 14px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      padding: 8px 10px;
+      font-size: 0.82rem;
       font-weight: 700;
-      margin-top: 6px;
+      margin-top: 4px;
       position: relative;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
       min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
     }
-
     .witch-speech::before {
       content: "";
       position: absolute;
-      top: -8px;
+      top: -7px;
       left: 50%;
       transform: translateX(-50%);
-      border-left: 8px solid transparent;
-      border-right: 8px solid transparent;
-      border-bottom: 8px solid #fff8e7;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 7px solid #fff8e7;
     }
 
+    /* CUSTOMER DROP ZONE */
     .customer-box {
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(241, 91, 181, 0.45);
+      border: 2px dashed rgba(241, 91, 181, 0.5);
       border-radius: 18px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: all 0.25s ease;
+    }
+    .customer-box.drag-hover {
+      border-color: #00f5d4;
+      background: rgba(0, 245, 212, 0.14);
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.45);
+      transform: scale(1.02);
     }
 
     .customer-header { display: flex; align-items: center; gap: 10px; }
@@ -171,110 +245,217 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.9rem;
+      font-size: 1.95rem;
       flex-shrink: 0;
       border: 2px solid #fff;
       transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .customer-request {
-      background: rgba(15, 8, 30, 0.75);
+      background: rgba(15, 8, 30, 0.8);
       border-left: 3px solid var(--accent-pink);
-      padding: 10px;
+      padding: 9px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       line-height: 1.4;
       color: #f8edeb;
     }
 
-    .ingredients-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .drop-hint {
+      font-size: 0.76rem;
+      text-align: center;
+      color: #00f5d4;
+      font-weight: 700;
+      padding: 4px;
+      background: rgba(0, 245, 212, 0.08);
+      border-radius: 8px;
+    }
 
-    .ing-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      padding: 10px 8px;
-      color: var(--text-light);
-      cursor: pointer;
+    /* WOODEN SHELVES FOR BOTTLES */
+    .shelves-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wooden-shelf {
+      background: linear-gradient(180deg, rgba(61, 33, 18, 0.45) 0%, rgba(42, 21, 10, 0.75) 100%);
+      border-radius: 12px;
+      padding: 10px 8px 0 8px;
+      border: 1px solid rgba(224, 179, 84, 0.25);
+      position: relative;
+    }
+
+    .shelf-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-bottom: 8px;
+    }
+
+    .shelf-plank {
+      height: 10px;
+      background: linear-gradient(90deg, #5c3317, #8b5a2b, #5c3317);
+      border-radius: 4px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+      margin: 0 -8px;
+    }
+
+    .shelf-bottle {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 7px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      transition: all 0.18s;
+      gap: 3px;
+      cursor: grab;
+      transition: transform 0.18s, border-color 0.18s, background 0.18s;
       text-align: center;
     }
-
-    .ing-btn:hover {
-      background: rgba(224, 179, 84, 0.16);
+    .shelf-bottle:hover {
+      transform: translateY(-4px);
       border-color: var(--border-gold);
-      transform: translateY(-2px);
+      background: rgba(224, 179, 84, 0.15);
     }
+    .shelf-bottle:active { cursor: grabbing; }
 
-    .ing-icon { font-size: 1.65rem; }
-    .ing-name { font-size: 0.8rem; font-weight: 700; }
-    .ing-tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 8px; opacity: 0.9; font-weight: 600; }
+    .bottle-name { font-size: 0.76rem; font-weight: 700; }
+    .bottle-tag { font-size: 0.65rem; padding: 1px 6px; border-radius: 6px; font-weight: 600; }
 
+    /* CENTER CAULDRON STAGE */
     .cauldron-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
-    #physics-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
-    #physics-canvas:active { cursor: grabbing; }
-
-    .cauldron-hud {
-      position: absolute;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      z-index: 12;
-      width: 90%;
-      max-width: 440px;
-      pointer-events: none;
-    }
-
-    .cauldron-contents {
-      background: rgba(15, 8, 32, 0.85);
-      border: 1px solid rgba(224, 179, 84, 0.5);
-      padding: 7px 16px;
-      border-radius: 20px;
-      font-size: 0.86rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-      pointer-events: auto;
-    }
-
-    .cauldron-actions { display: flex; gap: 10px; pointer-events: auto; }
+    #physics-canvas { width: 100%; height: 100%; display: block; }
 
     .hint-pill {
       position: absolute;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(224, 179, 84, 0.35);
       padding: 6px 14px;
       border-radius: 20px;
-      font-size: 0.8rem;
-      color: #d8c8ff;
+      font-size: 0.78rem;
+      color: #ebd9ff;
       pointer-events: none;
       white-space: nowrap;
+      z-index: 12;
     }
 
+    /* BOTTLED POTION DELIVERY STATION */
+    .bottled-station {
+      position: absolute;
+      top: 52px;
+      left: 20px;
+      background: rgba(20, 11, 38, 0.9);
+      border: 2px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 18;
+      box-shadow: 0 0 25px rgba(224, 179, 84, 0.45);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bottled-station.visible { display: flex; }
+
+    .draggable-potion-flask {
+      cursor: grab;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.15s;
+    }
+    .draggable-potion-flask:hover { transform: scale(1.07); }
+    .draggable-potion-flask:active { cursor: grabbing; }
+
+    .cauldron-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 12;
+      width: 94%;
+      max-width: 490px;
+    }
+
+    .cauldron-contents {
+      background: rgba(15, 8, 32, 0.88);
+      border: 1px solid rgba(224, 179, 84, 0.5);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .cauldron-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    /* SCORE LIGHT BEAM BURST */
+    .light-beam-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+    .light-beam-overlay.active {
+      animation: beamFlash 1.7s ease-out forwards;
+    }
+    .beam-rays {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(254, 228, 64, 0.85) 0%, rgba(224, 179, 84, 0.35) 40%, transparent 72%);
+      border-radius: 50%;
+      filter: blur(8px);
+    }
+    .beam-score-text {
+      position: relative;
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #fffbe6;
+      text-shadow: 0 0 20px #fee440, 0 0 40px #f15bb5;
+      transform: translateY(15px);
+    }
+
+    @keyframes beamFlash {
+      0% { opacity: 0; transform: scale(0.6); }
+      20% { opacity: 1; transform: scale(1.05); }
+      75% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.15) translateY(-25px); }
+    }
+
+    /* MODAL GRIMOIRE */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(7, 3, 18, 0.82);
+      background: rgba(7, 3, 18, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       backdrop-filter: blur(5px);
     }
-
     .modal-backdrop.open { display: flex; }
 
     .grimoire {
@@ -282,52 +463,106 @@
       border: 2px solid var(--border-gold);
       border-radius: 22px;
       width: 92%;
-      max-width: 680px;
-      max-height: 82vh;
-      padding: 22px;
+      max-width: 720px;
+      max-height: 84vh;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
     }
 
-    .recipe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow-y: auto; padding-right: 4px; }
+    .recipe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow-y: auto; padding-right: 4px; }
 
     .recipe-item {
       background: rgba(255, 255, 255, 0.06);
       border-radius: 14px;
-      padding: 12px;
+      padding: 10px;
       border-left: 5px solid #fff;
     }
-
-    .recipe-item h4 { font-size: 0.96rem; margin-bottom: 4px; }
-    .recipe-item p { font-size: 0.8rem; opacity: 0.85; margin-bottom: 6px; }
-    .recipe-combo { font-size: 0.78rem; background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 8px; display: inline-block; }
+    .recipe-item h4 { font-size: 0.92rem; margin-bottom: 3px; }
+    .recipe-item p { font-size: 0.78rem; opacity: 0.88; margin-bottom: 6px; }
+    .recipe-combo { font-size: 0.75rem; background: rgba(0,0,0,0.38); padding: 3px 8px; border-radius: 8px; display: inline-block; }
 
     @keyframes floatWitch {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
     }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
     .witch-svg { animation: floatWitch 3.2s ease-in-out infinite; }
   </style>
 </head>
 <body>
+
+  <!-- INTRO SCREEN -->
+  <div class="intro-overlay" id="intro-screen">
+    <div class="intro-lang-bar">
+      <button class="btn btn-lang" id="btn-lang-intro">🌐 EN / TR</button>
+    </div>
+    <div class="intro-card">
+      <svg class="witch-svg" width="150" height="145" viewBox="0 0 140 135">
+        <ellipse cx="70" cy="44" rx="54" ry="12" fill="#2d1457" stroke="#e0b354" stroke-width="2"/>
+        <path d="M36 42 L68 6 L96 42 Z" fill="#3c1b75" stroke="#e0b354" stroke-width="2"/>
+        <path d="M41 37 Q68 43 93 37 L95 42 Q68 48 39 42 Z" fill="#f15bb5"/>
+        <rect x="63" y="35" width="10" height="9" rx="2" fill="none" stroke="#fee440" stroke-width="2"/>
+        <circle cx="42" cy="74" r="14" fill="#e5e5e5"/>
+        <circle cx="98" cy="74" r="14" fill="#e5e5e5"/>
+        <circle cx="38" cy="86" r="11" fill="#d4d4d4"/>
+        <circle cx="102" cy="86" r="11" fill="#d4d4d4"/>
+        <path d="M40 94 Q70 86 100 94 L108 130 L32 130 Z" fill="#4a1d8c" stroke="#e0b354" stroke-width="2"/>
+        <path d="M58 93 L70 112 L82 93 Z" fill="#9b5de5"/>
+        <circle cx="70" cy="72" r="27" fill="#ffdfc4"/>
+        <circle cx="51" cy="78" r="5" fill="#ff9ebb" opacity="0.75"/>
+        <circle cx="89" cy="78" r="5" fill="#ff9ebb" opacity="0.75"/>
+        <circle cx="59" cy="68" r="10" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
+        <circle cx="81" cy="68" r="10" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
+        <circle cx="60" cy="68" r="5.8" fill="#5e2bff"/>
+        <circle cx="80" cy="68" r="5.8" fill="#5e2bff"/>
+        <circle cx="62" cy="65" r="2.3" fill="#ffffff"/>
+        <circle cx="82" cy="65" r="2.3" fill="#ffffff"/>
+        <ellipse cx="70" cy="75" rx="4" ry="3" fill="#f4b897"/>
+        <path d="M62 84 Q70 91 78 84" fill="none" stroke="#7a3e26" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="114" cy="112" r="7" fill="#ffdfc4"/>
+        <line x1="114" y1="62" x2="114" y2="132" stroke="#8d5524" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="114" cy="58" r="7" fill="#00f5d4" opacity="0.9"/>
+      </svg>
+      <h1 class="intro-title" id="ui-intro-title">Potion Workshop</h1>
+      <p class="intro-sub" id="ui-intro-desc">
+        Welcome to Granny Witch's magical apothecary! Drag colorful essence bottles from the wooden shelves, pour them into the bubbling cauldron, brew mysterious potions, bottle your creation, and drag it to your customers!
+      </p>
+      <button class="btn-start" id="btn-start-game">🔥 Start Brewing</button>
+    </div>
+  </div>
+
+  <!-- SCORE LIGHT BEAM OVERLAY -->
+  <div class="light-beam-overlay" id="light-beam">
+    <div class="beam-rays"></div>
+    <div class="beam-score-text" id="beam-score-text">+50 PTS! ✨</div>
+  </div>
+
+  <!-- HEADER -->
   <header>
-    <div class="logo">🔮 İksir Atölyesi</div>
+    <div class="logo">🔮 <span id="ui-header-title">Potion Workshop</span></div>
     <div class="stats-bar">
-      <div class="badge">🪙 Altın: <span id="gold-count">50</span></div>
-      <div class="badge">⭐ Şöhret: <span id="rep-count">1</span></div>
-      <button class="btn btn-purple" id="btn-grimoire">📖 Büyü Kitabı</button>
-      <button class="btn" id="btn-sound">🔊 Ses: Açık</button>
+      <div class="badge">✨ <span id="ui-score-label">Score</span>: <span id="score-count">0</span></div>
+      <div class="badge">⭐ <span id="ui-rep-label">Reputation</span>: <span id="rep-count">3</span></div>
+      <button class="btn btn-purple" id="btn-grimoire">📖 <span id="ui-grimoire-btn">Grimoire</span></button>
+      <button class="btn btn-lang" id="btn-lang">🌐 EN / TR</button>
+      <button class="btn" id="btn-sound">🔊</button>
     </div>
   </header>
 
+  <!-- MAIN WORKSHOP -->
   <main class="workshop">
+    <!-- LEFT PANEL: WITCH & CUSTOMER -->
     <aside class="panel">
-      <div class="panel-title">Büyücü Nine & Müşteri</div>
+      <div class="panel-title" id="ui-left-title">Granny Witch & Customer</div>
 
       <div class="witch-card">
-        <svg class="witch-svg" width="132" height="128" viewBox="0 0 140 135">
+        <svg class="witch-svg" width="118" height="114" viewBox="0 0 140 135">
           <ellipse cx="70" cy="44" rx="54" ry="12" fill="#2d1457" stroke="#e0b354" stroke-width="2"/>
           <path d="M36 42 L68 6 L96 42 Z" fill="#3c1b75" stroke="#e0b354" stroke-width="2"/>
           <path d="M41 37 Q68 43 93 37 L95 42 Q68 48 39 42 Z" fill="#f15bb5"/>
@@ -339,270 +574,437 @@
           <path d="M40 94 Q70 86 100 94 L108 130 L32 130 Z" fill="#4a1d8c" stroke="#e0b354" stroke-width="2"/>
           <path d="M58 93 L70 112 L82 93 Z" fill="#9b5de5"/>
           <circle cx="70" cy="72" r="27" fill="#ffdfc4"/>
-          <circle cx="51" cy="78" r="5" fill="#ff9ebb" opacity="0.7"/>
-          <circle cx="89" cy="78" r="5" fill="#ff9ebb" opacity="0.7"/>
-          <circle cx="59" cy="68" r="9.5" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
-          <circle cx="81" cy="68" r="9.5" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
-          <circle cx="60" cy="68" r="5.5" fill="#5e2bff"/>
-          <circle cx="80" cy="68" r="5.5" fill="#5e2bff"/>
-          <circle cx="62" cy="65" r="2.2" fill="#ffffff"/>
-          <circle cx="82" cy="65" r="2.2" fill="#ffffff"/>
+          <circle cx="51" cy="78" r="5" fill="#ff9ebb" opacity="0.75"/>
+          <circle cx="89" cy="78" r="5" fill="#ff9ebb" opacity="0.75"/>
+          <circle cx="59" cy="68" r="10" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
+          <circle cx="81" cy="68" r="10" fill="#ffffff" stroke="#2c1810" stroke-width="1.5"/>
+          <circle cx="60" cy="68" r="5.8" fill="#5e2bff"/>
+          <circle cx="80" cy="68" r="5.8" fill="#5e2bff"/>
+          <circle cx="62" cy="65" r="2.3" fill="#ffffff"/>
+          <circle cx="82" cy="65" r="2.3" fill="#ffffff"/>
           <ellipse cx="70" cy="75" rx="4" ry="3" fill="#f4b897"/>
           <path d="M62 84 Q70 91 78 84" fill="none" stroke="#7a3e26" stroke-width="2.2" stroke-linecap="round"/>
           <circle cx="114" cy="112" r="7" fill="#ffdfc4"/>
           <line x1="114" y1="62" x2="114" y2="132" stroke="#8d5524" stroke-width="4" stroke-linecap="round"/>
           <circle cx="114" cy="58" r="7" fill="#00f5d4" opacity="0.9"/>
         </svg>
-        <div class="witch-speech" id="witch-speech">
-          "Hoş geldin evladım! Malzemeleri tezgâha çıkar, sürükleyip kazana at!"
-        </div>
+        <div class="witch-speech" id="witch-speech"></div>
       </div>
 
-      <div class="panel-title">Dükkândaki Müşteri</div>
-      <div class="customer-box">
+      <div class="panel-title" id="ui-cust-panel-title">Current Customer</div>
+      <div class="customer-box" id="customer-drop-zone">
         <div class="customer-header">
-          <div class="customer-avatar" id="cust-avatar">🧝‍♀️</div>
+          <div class="customer-avatar" id="cust-avatar">👧</div>
           <div>
-            <div style="font-weight:700; font-size:0.98rem;" id="cust-name">Orman Perisi Lale</div>
-            <div style="font-size:0.76rem; color:#fee440;" id="cust-reward">Ödül: +35 Altın</div>
+            <div style="font-weight:700; font-size:0.95rem;" id="cust-name">Villager Elif</div>
+            <div style="font-size:0.75rem; color:#fee440;" id="cust-reward">Reward: +50 Score</div>
           </div>
         </div>
-        <div class="customer-request" id="cust-request">
-          "Büyücü Nine! Ablam çok zayıf kaldı, biraz tombullaşsın ve üstelik minnoş bir kediye benzesin istiyorum!"
-        </div>
-        <div style="display:flex; gap:8px; margin-top:4px;">
-          <button class="btn" style="flex:1;" id="btn-serve" disabled>🧪 İksiri Sun</button>
-          <button class="btn btn-danger" id="btn-skip" title="Yeni Müşteri Çağır">⏭️</button>
+        <div class="customer-request" id="cust-request"></div>
+        <div class="drop-hint" id="ui-drop-hint">🧪 Drag & drop the bottled potion here!</div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="btn btn-danger" id="btn-skip" style="padding:5px 10px; font-size:0.78rem;">⏭️ <span id="ui-skip-btn">Next Customer</span></button>
         </div>
       </div>
     </aside>
 
+    <!-- CENTER STAGE: CAULDRON & POURING PHYSICS -->
     <section class="cauldron-stage" id="stage-container">
-      <div class="hint-pill">✨ Sağdan malzeme seç, havadaki malzemeleri tutup kazanın içine bırak!</div>
+      <div class="hint-pill" id="ui-stage-hint">✨ Drag bottles from the right shelf over the cauldron to pour!</div>
       <canvas id="physics-canvas"></canvas>
 
-      <div class="cauldron-hud">
-        <div class="cauldron-contents" id="cauldron-list">
-          <span>Kazan boş (0/3 malzeme)</span>
+      <!-- READY BOTTLED POTION BOX -->
+      <div class="bottled-station" id="bottled-station">
+        <div style="font-size:0.75rem; font-weight:700; color:#fee440;" id="ui-ready-flask-title">Ready to Serve!</div>
+        <div class="draggable-potion-flask" id="draggable-flask" draggable="true">
+          <svg id="ready-flask-svg" width="46" height="54" viewBox="0 0 48 56">
+            <rect x="19" y="3" width="10" height="7" rx="2" fill="#d4a373"/>
+            <rect x="17" y="9" width="14" height="5" rx="2" fill="#e0b354"/>
+            <path d="M20 14 L20 22 L9 44 C7 48 10 53 15 53 L33 53 C38 53 41 48 39 44 L28 22 L28 14 Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="2"/>
+            <path id="ready-flask-liquid" d="M12 39 L36 39 L38 44 C39 47 37 51 33 51 L15 51 C11 51 9 47 10 44 Z" fill="#ff70a6"/>
+          </svg>
+          <span style="font-size:0.76rem; font-weight:700; text-align:center;" id="ready-flask-name">Chubby Kitty</span>
         </div>
+        <div style="font-size:0.68rem; opacity:0.85;" id="ui-drag-cust-sub">Drag to customer →</div>
+      </div>
+
+      <!-- CAULDRON HUD -->
+      <div class="cauldron-hud">
+        <div class="cauldron-contents" id="cauldron-list"></div>
         <div class="cauldron-actions">
-          <button class="btn btn-purple" id="btn-brew">🔥 Karıştır & Kaynat</button>
-          <button class="btn btn-danger" id="btn-clear">💧 Kazanı Boşalt</button>
+          <button class="btn btn-purple" id="btn-brew">🔥 <span id="ui-brew-btn">Brew & Boil</span></button>
+          <button class="btn btn-cyan" id="btn-bottle" disabled>🧪 <span id="ui-bottle-btn">Bottle Potion</span></button>
+          <button class="btn btn-danger" id="btn-clear">💧 <span id="ui-clear-btn">Empty</span></button>
         </div>
       </div>
     </section>
 
+    <!-- RIGHT PANEL: POTION SHELF -->
     <aside class="panel right">
-      <div class="panel-title">Büyü Malzemeleri</div>
-      <p style="font-size:0.78rem; text-align:center; opacity:0.85;">
-        Tıklayınca tezgâha düşer. Sürükleyip kazana bırak!
+      <div class="panel-title" id="ui-shelf-title">Potion Essence Shelves</div>
+      <p style="font-size:0.75rem; text-align:center; opacity:0.85;" id="ui-shelf-sub">
+        Drag a bottle to the cauldron (or click) to pour its magic!
       </p>
-      <div class="ingredients-grid" id="ingredients-grid"></div>
+      <div class="shelves-container" id="shelves-container"></div>
     </aside>
   </main>
 
+  <!-- GRIMOIRE MODAL -->
   <div class="modal-backdrop" id="grimoire-modal">
     <div class="grimoire">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="font-family:'Cinzel Decorative', cursive; color:var(--border-gold);">📖 Kadim İksir Tarifleri</h2>
-        <button class="btn btn-danger" id="btn-close-grimoire">Kapat ✕</button>
+        <h2 style="font-family:'Cinzel Decorative', cursive; color:var(--border-gold); font-size:1.3rem;" id="ui-grim-title">📖 Ancient Grimoire</h2>
+        <button class="btn btn-danger" id="btn-close-grimoire">✕</button>
       </div>
-      <p style="font-size:0.85rem; opacity:0.9;">
-        Kazana <b>2 veya 3 malzeme</b> atıp kaynattığında farklı renklerde büyüler elde edersin. Farklı kombinasyonlar gizli iksirler de üretir!
+      <p style="font-size:0.82rem; opacity:0.9;" id="ui-grim-desc">
+        Pour 2 or 3 essences into the cauldron and boil! Beyond these main recipes, dozens of secret combinations await discovery.
       </p>
       <div class="recipe-list" id="recipe-list"></div>
     </div>
   </div>
 
   <script>
-    const INGREDIENTS = [
-      { id: 'cat_whisker', name: 'Kedi Bıyığı', emoji: '🐱', color: '#ff9ebb', tag: 'Dönüşüm', tagBg: '#b5179e' },
-      { id: 'honey_puff', name: 'Bal Kabağı Özü', emoji: '🎃', color: '#ff9f1c', tag: 'Tombulluk', tagBg: '#d97706' },
-      { id: 'star_dust', name: 'Yıldız Tozu', emoji: '✨', color: '#fee440', tag: 'Parıltı', tagBg: '#ca8a04' },
-      { id: 'frog_eye', name: 'Kurbağa Gözü', emoji: '🐸', color: '#38b000', tag: 'Zıplama', tagBg: '#15803d' },
-      { id: 'moon_dew', name: 'Ay Çiyi', emoji: '💧', color: '#00bbf9', tag: 'Görünmezlik', tagBg: '#0369a1' },
-      { id: 'dragon_pepper', name: 'Ejder Biberi', emoji: '🌶️', color: '#ff3366', tag: 'Ateş', tagBg: '#be123c' },
-      { id: 'love_petal', name: 'Gül Yaprağı', emoji: '🌹', color: '#f15bb5', tag: 'Sevgi', tagBg: '#be185d' },
-      { id: 'cloud_cotton', name: 'Bulut Pamuğu', emoji: '☁️', color: '#e0fbfc', tag: 'Uçuş', tagBg: '#475569' }
+    // --- BILINGUAL DICTIONARY ---
+    let lang = 'en';
+
+    const UI_TEXT = {
+      en: {
+        title: 'Potion Workshop',
+        introDesc: "Welcome to Granny Witch's magical apothecary! Drag colorful essence bottles from the wooden shelves, pour them into the bubbling cauldron, brew mysterious potions, bottle your creation, and drag it to your customers!",
+        startBtn: '🔥 Start Brewing',
+        score: 'Score',
+        rep: 'Reputation',
+        grimoireBtn: 'Grimoire',
+        leftTitle: 'Granny Witch & Customer',
+        custPanelTitle: 'Current Customer',
+        reward: 'Reward',
+        dropHint: '🧪 Drag & drop the bottled potion here!',
+        skipBtn: 'Next',
+        stageHint: '✨ Drag bottles from the right shelf over the cauldron to pour!',
+        readyFlaskTitle: 'Ready to Serve!',
+        dragCustSub: 'Drag to customer ←',
+        brewBtn: 'Brew & Boil',
+        bottleBtn: 'Bottle Potion',
+        clearBtn: 'Empty',
+        shelfTitle: 'Potion Essence Shelves',
+        shelfSub: 'Drag a bottle onto the cauldron (or click) to pour!',
+        grimTitle: '📖 Ancient Grimoire (Main Recipes)',
+        grimDesc: 'Pour 2 or 3 essences into the cauldron and boil! Plus, over 12 secret off-book potions can be discovered by experimenting.',
+        cauldronEmpty: 'Cauldron is empty (0/3 essences)',
+        readyInCauldron: 'Brewed in cauldron:',
+        discoveredSecret: '✨ SECRET OFF-BOOK POTION!',
+        witchWelcome: '"Welcome dearie! Drag a bottle from the shelf and pour it into my cauldron!"',
+        witchFull: '"The cauldron is full! Boil it first or empty it out."',
+        witchPour: (name) => `"Splash! ${name} poured smoothly into the cauldron!"`,
+        witchNeedMore: '"You must pour at least 2 essences before boiling, my apprentice!"',
+        witchBrewed: (name) => `"Bubble & steam! ${name} is ready! Now click 'Bottle Potion'!"`,
+        witchBottled: (name) => `"Bottled in glowing glass! Now drag ${name} over to the customer!"`,
+        witchCleared: '"All clean and sparkling! Ready for a fresh brew."',
+        witchSuccess: (name) => `"Splendid work! The customer loved the ${name}!"`,
+        witchFail: '"Oh dear! That wasn\'t what they asked for... Our reputation dropped!"',
+        witchSkip: '"Next customer, step right up!"'
+      },
+      tr: {
+        title: 'İksir Atölyesi',
+        introDesc: 'Büyücü Nine\'nin sihirli dükkânına hoş geldin! Sağdaki ahşap raflardan iksir şişelerini alıp kazana dök, fokurdayarak kaynat, oluşan büyüyü şişele ve müşteriye sürükleyerek ikram et!',
+        startBtn: '🔥 Kaynatmaya Başla',
+        score: 'Puan',
+        rep: 'İtibar',
+        grimoireBtn: 'Büyü Kitabı',
+        leftTitle: 'Büyücü Nine & Müşteri',
+        custPanelTitle: 'Dükkândaki Müşteri',
+        reward: 'Ödül',
+        dropHint: '🧪 Şişelenen iksiri buraya sürükle!',
+        skipBtn: 'Sıradaki',
+        stageHint: '✨ Sağdaki raftan şişeyi tutup kazanın üzerine getirerek dök!',
+        readyFlaskTitle: 'Sunuma Hazır!',
+        dragCustSub: 'Müşteriye sürükle ←',
+        brewBtn: 'Karıştır & Kaynat',
+        bottleBtn: 'İksiri Şişele',
+        clearBtn: 'Boşalt',
+        shelfTitle: 'İksir Özü Rafları',
+        shelfSub: 'Şişeyi kazanın üzerine sürükle (veya tıkla) ve dök!',
+        grimTitle: '📖 Kadim Büyü Kitabı (Ana Tarifler)',
+        grimDesc: 'Kazana 2 veya 3 öz döküp kaynat! Kitaptakilere ek olarak deneyerek bulabileceğin 12\'den fazla gizli iksir daha var.',
+        cauldronEmpty: 'Kazan boş (0/3 öz)',
+        readyInCauldron: 'Kazanda pişti:',
+        discoveredSecret: '✨ KİTAP DIŞI GİZLİ İKSİR!',
+        witchWelcome: '"Hoş geldin evladım! Sağdaki raftan bir şişe al ve kazana dök!"',
+        witchFull: '"Kazan doldu evladım! Önce kaynat ya da kazanı boşalt."',
+        witchPour: (name) => `"Şırıl şırıl! ${name} kazana döküldü!"`,
+        witchNeedMore: '"Kaynatmadan önce kazana en az 2 öz dökmelisin çırağım!"',
+        witchBrewed: (name) => `"Buharlar yükseliyor! ${name} hazır! Şimdi 'İksiri Şişele'ye bas!"`,
+        witchBottled: (name) => `"Parlak şişeye doldu! Şimdi ${name} şişesini müşteriye sürükle!"`,
+        witchCleared: '"Kazan tertemiz oldu. Yeni bir büyü hazırlayalım!"',
+        witchSuccess: (name) => `"Aferin sana! Müşteri ${name} iksirine bayıldı!"`,
+        witchFail: '"Eyvah! Müşterinin istediği bu değildi... İtibarımız düştü!"',
+        witchSkip: '"Sıradaki müşteri buyursun!"'
+      }
+    };
+
+    // 10 SHELF BOTTLES
+    const ESSENCES = [
+      { id: 'cat_whisker', en: 'Feline Essence', tr: 'Kedi Özü', color: '#ff85a1', tagEn: 'Morph', tagTr: 'Dönüşüm' },
+      { id: 'honey_puff', en: 'Chubby Pumpkin', tr: 'Tombul Balkabağı', color: '#ff9f1c', tagEn: 'Plump', tagTr: 'Tombulluk' },
+      { id: 'star_dust', en: 'Starlight Drops', tr: 'Yıldız Işığı', color: '#fee440', tagEn: 'Sparkle', tagTr: 'Parıltı' },
+      { id: 'frog_eye', en: 'Frog Elixir', tr: 'Kurbağa Özü', color: '#38b000', tagEn: 'Leap', tagTr: 'Zıplama' },
+      { id: 'moon_dew', en: 'Moonlight Dew', tr: 'Ay Çiyi', color: '#00bbf9', tagEn: 'Stealth', tagTr: 'Görünmezlik' },
+      { id: 'dragon_pepper', en: 'Dragon Fire', tr: 'Ejder Ateşi', color: '#ff2a5f', tagEn: 'Flame', tagTr: 'Ateş' },
+      { id: 'love_petal', en: 'Rose Nectar', tr: 'Gül Nektarı', color: '#f15bb5', tagEn: 'Love', tagTr: 'Sevgi' },
+      { id: 'cloud_cotton', en: 'Cloud Mist', tr: 'Bulut Sisi', color: '#90e0ef', tagEn: 'Float', tagTr: 'Uçuş' },
+      { id: 'shadow_ink', en: 'Midnight Ink', tr: 'Gece Mürekkebi', color: '#7209b7', tagEn: 'Shadow', tagTr: 'Gölge' },
+      { id: 'ice_crystal', en: 'Frost Tear', tr: 'Buz Gözyaşı', color: '#4cc9f0', tagEn: 'Freeze', tagTr: 'Buz' }
     ];
 
-    const RECIPES = [
+    // 8 MAIN GRIMOIRE RECIPES
+    const GRIMOIRE_RECIPES = [
       {
         id: 'chubby_cat',
-        name: 'Tombul Pisi İksiri',
+        en: 'Chubby Kitty Potion',
+        tr: 'Tombul Pisi İksiri',
         color: '#ff70a6',
         ingredients: ['cat_whisker', 'honey_puff'],
-        desc: 'İçeni anında pofuduk, tombul ve kulaklı sevimli bir kediye dönüştürür!'
+        descEn: 'Turns the drinker into a fluffy, chubby, adorable kitty!',
+        descTr: 'İçeni anında pofuduk, tombul ve sevimli bir kediye dönüştürür!'
       },
       {
         id: 'invisibility',
-        name: 'Hayalet Sis İksiri',
+        en: 'Ghost Mist Potion',
+        tr: 'Hayalet Sis İksiri',
         color: '#00bbf9',
         ingredients: ['moon_dew', 'cloud_cotton'],
-        desc: 'Kişiyi 1 saat boyunca tamamen görünmez ve tüy gibi hafif yapar.'
+        descEn: 'Makes anyone completely invisible and light as a feather.',
+        descTr: 'Kişiyi tamamen görünmez ve tüy gibi hafif yapar.'
       },
       {
         id: 'fire_breath',
-        name: 'Ejder Nefesi İksiri',
+        en: 'Dragon Breath Elixir',
+        tr: 'Ejder Nefesi İksiri',
         color: '#ff2a5f',
         ingredients: ['dragon_pepper', 'star_dust'],
-        desc: 'Ağızdan kıvılcımlar saçtırır ve buz tutmuş kalpleri bile ısıtır.'
+        descEn: 'Lets you breathe harmless golden sparks and warms frozen hearts.',
+        descTr: 'Ağızdan kıvılcımlar saçtırır ve buz tutmuş kalpleri ısıtır.'
       },
       {
         id: 'super_jump',
-        name: 'Zıpzıp Kurbağa İksiri',
+        en: 'Bouncy Frog Brew',
+        tr: 'Zıpzıp Kurbağa İksiri',
         color: '#38b000',
         ingredients: ['frog_eye', 'cloud_cotton'],
-        desc: 'Bacaklara yay gücü verir, tek sıçrayışta çatılara çıkartır.'
+        descEn: 'Gives spring-loaded legs to leap over rooftops effortlessly.',
+        descTr: 'Bacaklara yay gücü verir, tek sıçrayışta çatılara çıkartır.'
       },
       {
         id: 'love_charm',
-        name: 'Pembe Kalp İksiri',
+        en: 'Pink Heart Philter',
+        tr: 'Pembe Kalp İksiri',
         color: '#f15bb5',
         ingredients: ['love_petal', 'star_dust'],
-        desc: 'Etrafa kalpler saçtırır ve herkesin yüzünde tatlı bir gülümseme bırakır.'
+        descEn: 'Fills the air with floating hearts and sweet charm.',
+        descTr: 'Etrafa uçuşan kalpler ve tatlı bir çekicilik yayar.'
+      },
+      {
+        id: 'frost_shield',
+        en: 'Glacier Shield Tonic',
+        tr: 'Buzul Kalkanı İksiri',
+        color: '#4cc9f0',
+        ingredients: ['ice_crystal', 'moon_dew'],
+        descEn: 'Creates a shimmering frost aura that cools summer heat.',
+        descTr: 'Yaz sıcağını anında donduran parıltılı bir buz halesi oluşturur.'
+      },
+      {
+        id: 'shadow_cloak',
+        en: 'Night Owl Elixir',
+        tr: 'Gece Baykuşu İksiri',
+        color: '#7209b7',
+        ingredients: ['shadow_ink', 'cat_whisker'],
+        descEn: 'Grants sharp night vision and silent velvet footsteps.',
+        descTr: 'Keskin gece görüşü ve kadife gibi sessiz adımlar verir.'
       },
       {
         id: 'chubby_frog',
-        name: 'Şişko Kurbağa İksiri',
+        en: 'Plump Toad Tonic',
+        tr: 'Şişko Kurbağa İksiri',
         color: '#8ac926',
         ingredients: ['frog_eye', 'honey_puff'],
-        desc: 'İçeni göbekli, neşeli ve şarkı söyleyen dev bir kurbağaya çevirir.'
+        descEn: 'Transforms the drinker into a round, cheerful singing toad.',
+        descTr: 'İçeni göbekli, neşeli ve şarkı söyleyen dev bir kurbağaya çevirir.'
       }
+    ];
+
+    // 14 SECRET OFF-BOOK RECIPES (NOT IN GRIMOIRE!)
+    const SECRET_RECIPES = [
+      { id: 'sec_1', ingredients: ['cat_whisker', 'star_dust'], en: 'Cosmic Nyan Cat Potion', tr: 'Kozmik Yıldız Kedisi İksiri', color: '#ffbe0b' },
+      { id: 'sec_2', ingredients: ['cat_whisker', 'love_petal'], en: 'Purring Cuddle Potion', tr: 'Mırlayan Sevgi Kedisi İksiri', color: '#ff4d6d' },
+      { id: 'sec_3', ingredients: ['honey_puff', 'star_dust'], en: 'Golden Balloon Belly Brew', tr: 'Altın Balon Göbek İksiri', color: '#ffd166' },
+      { id: 'sec_4', ingredients: ['dragon_pepper', 'ice_crystal'], en: 'Steam Paradox Tonic', tr: 'Buz ve Ateş Paradoksu İksiri', color: '#a8dadc' },
+      { id: 'sec_5', ingredients: ['shadow_ink', 'star_dust'], en: 'Galaxy Nebula Potion', tr: 'Galaksi Bulutsusu İksiri', color: '#560bad' },
+      { id: 'sec_6', ingredients: ['cloud_cotton', 'love_petal'], en: 'Cotton Candy Dream Brew', tr: 'Pamuk Şeker Rüyası İksiri', color: '#ffafcc' },
+      { id: 'sec_7', ingredients: ['frog_eye', 'dragon_pepper'], en: 'Lava Hopper Elixir', tr: 'Lav Zıplayıcısı İksiri', color: '#fb5607' },
+      { id: 'sec_8', ingredients: ['moon_dew', 'star_dust'], en: 'Astral Mirror Tonic', tr: 'Astral Ayna İksiri', color: '#48cae4' },
+      { id: 'sec_9', ingredients: ['shadow_ink', 'cloud_cotton'], en: 'Thunderstorm Cloud Brew', tr: 'Fırtına Bulutu İksiri', color: '#4a4e69' },
+      { id: 'sec_10', ingredients: ['ice_crystal', 'love_petal'], en: 'Crystal Rose Frosting', tr: 'Kristal Gül Kırağısı İksiri', color: '#cdb4db' },
+      { id: 'sec_11', ingredients: ['cat_whisker', 'honey_puff', 'star_dust'], en: 'Royal Chubby Empress Cat', tr: 'Kraliyet Tombul Kedi İksiri', color: '#ff006e' },
+      { id: 'sec_12', ingredients: ['dragon_pepper', 'shadow_ink'], en: 'Obsidian Phoenix Draught', tr: 'Obsidyen Anka İksiri', color: '#9d0208' },
+      { id: 'sec_13', ingredients: ['honey_puff', 'cloud_cotton'], en: 'Marshmallow Puff Potion', tr: 'Marşmelov Pufu İksiri', color: '#f8edeb' },
+      { id: 'sec_14', ingredients: ['frog_eye', 'ice_crystal'], en: 'Arctic Frog Prince Brew', tr: 'Kutup Kurbağa Prensi İksiri', color: '#00f5d4' }
     ];
 
     const CUSTOMERS = [
       {
-        name: 'Kasabalı Elif',
-        avatar: '👧',
-        transformedAvatar: '🐱',
-        reward: 45,
-        targetRecipe: 'chubby_cat',
-        request: '"Büyücü Nine! Ablam çok zayıf kaldı, biraz şişmanlasın ve üstelik minnoş bir kediye benzesin istiyorum!"',
-        successLine: '"Miyavvv! Ablam hem tombul hem de aşırı tatlı bir pisi oldu, harikasın Nine!"'
+        nameEn: 'Villager Elif', nameTr: 'Kasabalı Elif',
+        avatar: '👧', transformedAvatar: '🐱',
+        reward: 50, targetRecipe: 'chubby_cat',
+        reqEn: '"Granny Witch! My older sister is too skinny—make her chubby and look like an adorable kitty!"',
+        reqTr: '"Büyücü Nine! Ablam çok zayıf kaldı, biraz şişmanlasın ve üstelik minnoş bir kediye benzesin istiyorum!"',
+        okEn: '"Meowww! My sister is now a fluffy chubby kitty! Pure magic!"',
+        okTr: '"Miyavvv! Ablam hem tombul hem de aşırı tatlı bir pisi oldu, harikasın Nine!"'
       },
       {
-        name: 'Utangaç Ozan',
-        avatar: '🧑',
-        transformedAvatar: '👻',
-        reward: 40,
-        targetRecipe: 'invisibility',
-        request: '"Sahnede çok heyecanlanıyorum Nine... Beni görünmez yapacak gök mavisi bir iksir hazırlayabilir misin?"',
-        successLine: '"Vay canına, ellerimi bile göremiyorum! Kimse fark etmeden sahneden kaçabilirim!"'
+        nameEn: 'Shy Bard Ozan', nameTr: 'Utangaç Ozan',
+        avatar: '🧑', transformedAvatar: '👻',
+        reward: 45, targetRecipe: 'invisibility',
+        reqEn: '"I get stage fright! Can you brew a sky-blue potion to turn me invisible?"',
+        reqTr: '"Sahnede çok heyecanlanıyorum Nine... Beni görünmez yapacak gök mavisi bir iksir hazırlayabilir misin?"',
+        okEn: '"Whoa, I can\'t even see my hands! Thank you Granny!"',
+        okTr: '"Vay canına, ellerimi bile göremiyorum! Çok teşekkürler Nine!"'
       },
       {
-        name: 'Şövalye Berk',
-        avatar: '🛡️',
-        transformedAvatar: '🐉',
-        reward: 50,
-        targetRecipe: 'fire_breath',
-        request: '"Kuzey dağları çok soğuk! Ağzımdan ejderha gibi ateş püskürtecek kıpkırmızı bir büyü lazım!"',
-        successLine: '"HOOH! Harika sıcaklık! Artık hiçbir buz dağı beni durduramaz!"'
+        nameEn: 'Knight Berk', nameTr: 'Şövalye Berk',
+        avatar: '🛡️', transformedAvatar: '🐉',
+        reward: 55, targetRecipe: 'fire_breath',
+        reqEn: '"The northern peaks are freezing! I need a fiery potion to breathe dragon flames!"',
+        reqTr: '"Kuzey dağları çok soğuk! Ağzımdan ejderha gibi ateş püskürtecek kıpkırmızı bir büyü lazım!"',
+        okEn: '"ROAR! What warmth! No glacier can stop me now!"',
+        okTr: '"HOOH! Harika sıcaklık! Artık hiçbir buz dağı beni durduramaz!"'
       },
       {
-        name: 'Akrobat Mina',
-        avatar: '🤸‍♀️',
-        transformedAvatar: '🐸',
-        reward: 40,
-        targetRecipe: 'super_jump',
-        request: '"Sirk gösterisinde en yüksek trapeze tek zıplayışta ulaşmam gerek! Zıplama iksirin var mı?"',
-        successLine: '"Zııııp! Tavana değdim resmen! Bacaklarım yay gibi oldu!"'
+        nameEn: 'Acrobat Mina', nameTr: 'Akrobat Mina',
+        avatar: '🤸‍♀️', transformedAvatar: '🐸',
+        reward: 45, targetRecipe: 'super_jump',
+        reqEn: '"I must reach the highest trapeze in one leap! Do you have a frog-jump elixir?"',
+        reqTr: '"Sirk gösterisinde en yüksek trapeze tek zıplayışta ulaşmam gerek! Zıplama iksirin var mı?"',
+        okEn: '"Boing!! I touched the ceiling! My legs feel like springs!"',
+        okTr: '"Zııııp! Tavana değdim resmen! Bacaklarım yay gibi oldu!"'
       },
       {
-        name: 'Şair Kerem',
-        avatar: '🎻',
-        transformedAvatar: '😍',
-        reward: 45,
-        targetRecipe: 'love_charm',
-        request: '"Sevdiğim kıza şiir okuyacağım ama etrafımıza pembe parıltılar ve sevgi havası yayılsın istiyorum!"',
-        successLine: '"Her yerden pembe kalpler uçuşuyor! Kesinlikle evet diyecek!"'
+        nameEn: 'Night Scout Leo', nameTr: 'Gece Gözcüsü Leo',
+        avatar: '🦉', transformedAvatar: '🐈‍⬛',
+        reward: 50, targetRecipe: 'shadow_cloak',
+        reqEn: '"I patrol the dark forest at midnight. Brew me a potion for night vision and silent cat steps!"',
+        reqTr: '"Gece yarısı karanlık ormanda nöbet tutuyorum. Bana gece görüşü ve sessiz kedi adımları veren bir iksir yap!"',
+        okEn: '"I can see every leaf in the dark and walk without a sound!"',
+        okTr: '"Karanlıkta her yaprağı görüyorum ve çıt çıkarmadan yürüyorum!"'
+      },
+      {
+        nameEn: 'Poet Kerem', nameTr: 'Şair Kerem',
+        avatar: '🎻', transformedAvatar: '😍',
+        reward: 50, targetRecipe: 'love_charm',
+        reqEn: '"I\'m reading poetry to my crush—I want pink hearts floating all around us!"',
+        reqTr: '"Sevdiğim kıza şiir okuyacağım ama etrafımıza pembe kalpler ve sevgi havası yayılsın istiyorum!"',
+        okEn: '"Pink hearts are everywhere! She is definitely going to say yes!"',
+        okTr: '"Her yerden pembe kalpler uçuşuyor! Kesinlikle evet diyecek!"'
       }
     ];
 
+    // --- SOUND ENGINE (Howler + Web Audio) ---
     let soundEnabled = true;
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
     const dummyHowl = new Howl({
       src: ['data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'],
       volume: 0.01
     });
 
-    function playTone(type) {
+    function playSound(type) {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       dummyHowl.play();
-
       const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
 
-      if (type === 'drop') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-        osc.start(now);
-        osc.stop(now + 0.15);
-      } else if (type === 'splash') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
-        osc.frequency.exponentialRampToValueAtTime(340, now + 0.32);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.34);
-        osc.start(now);
-        osc.stop(now + 0.34);
+      if (type === 'pour') {
+        for (let i = 0; i < 5; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320 + i * 65, now + i * 0.06);
+          osc.frequency.exponentialRampToValueAtTime(190, now + i * 0.06 + 0.09);
+          gain.gain.setValueAtTime(0.14, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.06 + 0.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.1);
+        }
       } else if (type === 'brew') {
-        const notes = [440, 554.37, 659.25, 880];
-        notes.forEach((freq, idx) => {
+        [392, 493.88, 587.33, 783.99].forEach((freq, idx) => {
           const o = audioCtx.createOscillator();
           const g = audioCtx.createGain();
-          o.type = 'sine';
+          o.type = 'triangle';
           o.frequency.setValueAtTime(freq, now + idx * 0.09);
-          g.gain.setValueAtTime(0.16, now + idx * 0.09);
+          g.gain.setValueAtTime(0.18, now + idx * 0.09);
           g.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.09 + 0.35);
           o.connect(g);
           g.connect(audioCtx.destination);
           o.start(now + idx * 0.09);
           o.stop(now + idx * 0.09 + 0.35);
         });
+      } else if (type === 'bottle') {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(620, now);
+        o.frequency.exponentialRampToValueAtTime(980, now + 0.16);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.005, now + 0.18);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now);
+        o.stop(now + 0.18);
       } else if (type === 'success') {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
           const o = audioCtx.createOscillator();
           const g = audioCtx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(freq, now + idx * 0.1);
-          g.gain.setValueAtTime(0.2, now + idx * 0.1);
-          g.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.1 + 0.45);
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, now + idx * 0.08);
+          g.gain.setValueAtTime(0.22, now + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.08 + 0.45);
           o.connect(g);
           g.connect(audioCtx.destination);
-          o.start(now + idx * 0.1);
-          o.stop(now + idx * 0.1 + 0.45);
+          o.start(now + idx * 0.08);
+          o.stop(now + idx * 0.08 + 0.45);
         });
+      } else if (type === 'fail') {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(220, now);
+        o.frequency.linearRampToValueAtTime(130, now + 0.35);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.005, now + 0.38);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now);
+        o.stop(now + 0.38);
       }
     }
 
-    let gold = 50;
-    let rep = 1;
+    // --- GAME STATE ---
+    let score = 0;
+    let rep = 3;
     let cauldronItems = [];
     let brewedPotion = null;
-    let liquidColor = '#7b2cbf';
+    let bottledPotion = null;
     let targetLiquidColor = '#7b2cbf';
     let currentCustomerIndex = 0;
-    let bubbles = [];
+    let witchMessageKey = { type: 'welcome' };
 
-    const { Engine, Render, Runner, Bodies, Composite, Mouse, MouseConstraint, Events } = Matter;
+    // --- MATTER.JS + POURING & STEAM PARTICLES ---
+    const { Engine, Render, Runner, Bodies, Composite, Events } = Matter;
     const stage = document.getElementById('stage-container');
     const canvas = document.getElementById('physics-canvas');
 
     const engine = Engine.create();
     const world = engine.world;
-    engine.gravity.y = 0.85;
-
     let width = stage.clientWidth;
     let height = stage.clientHeight;
     canvas.width = width;
@@ -611,140 +1013,62 @@
     const render = Render.create({
       canvas: canvas,
       engine: engine,
-      options: {
-        width: width,
-        height: height,
-        wireframes: false,
-        background: 'transparent'
-      }
+      options: { width: width, height: height, wireframes: false, background: 'transparent' }
     });
 
-    let cauldronPos = { x: width / 2, y: height - 185 };
-    const cauldronRadius = 92;
+    let cauldronPos = { x: width / 2, y: height - 165 };
+    const cauldronRadius = 96;
 
-    let walls = [];
-    function buildEnvironment() {
-      Composite.remove(world, walls);
+    function resizeStage() {
       width = stage.clientWidth;
       height = stage.clientHeight;
       canvas.width = width;
       canvas.height = height;
       render.options.width = width;
       render.options.height = height;
-      cauldronPos = { x: width / 2, y: height - 185 };
-
-      const floor = Bodies.rectangle(width / 2, height - 95, width, 30, {
-        isStatic: true,
-        render: { fillStyle: '#241342' }
-      });
-      const leftWall = Bodies.rectangle(-15, height / 2, 30, height * 2, { isStatic: true, render: { visible: false } });
-      const rightWall = Bodies.rectangle(width + 15, height / 2, 30, height * 2, { isStatic: true, render: { visible: false } });
-
-      const cLeft = Bodies.rectangle(cauldronPos.x - 84, cauldronPos.y + 10, 16, 95, {
-        isStatic: true,
-        angle: -0.22,
-        render: { visible: false }
-      });
-      const cRight = Bodies.rectangle(cauldronPos.x + 84, cauldronPos.y + 10, 16, 95, {
-        isStatic: true,
-        angle: 0.22,
-        render: { visible: false }
-      });
-      const cBottom = Bodies.rectangle(cauldronPos.x, cauldronPos.y + 56, 140, 20, {
-        isStatic: true,
-        render: { visible: false }
-      });
-
-      walls = [floor, leftWall, rightWall, cLeft, cRight, cBottom];
-      Composite.add(world, walls);
+      cauldronPos = { x: width / 2, y: height - 165 };
     }
+    window.addEventListener('resize', resizeStage);
 
-    buildEnvironment();
-    window.addEventListener('resize', buildEnvironment);
+    // Visual Particle Systems: Liquid Drops, Pouring Animation, Steam Clouds
+    let pourStreams = [];
+    let steamClouds = [];
+    let activePourBottle = null;
 
-    const mouse = Mouse.create(canvas);
-    const mouseConstraint = MouseConstraint.create(engine, {
-      mouse: mouse,
-      constraint: { stiffness: 0.2, render: { visible: false } }
-    });
-    Composite.add(world, mouseConstraint);
-    render.mouse = mouse;
+    function triggerPourEffect(essence) {
+      playSound('pour');
+      activePourBottle = {
+        color: essence.color,
+        x: cauldronPos.x + 68,
+        y: cauldronPos.y - 125,
+        timer: 36
+      };
 
-    function spawnIngredient(ing) {
-      playTone('drop');
-      const spawnX = cauldronPos.x + (Math.random() > 0.5 ? 1 : -1) * (135 + Math.random() * 65);
-      const body = Bodies.circle(spawnX, 75, 25, {
-        restitution: 0.55,
-        friction: 0.3,
-        density: 0.002,
-        render: {
-          fillStyle: ing.color,
-          strokeStyle: '#ffffff',
-          lineWidth: 2
-        }
-      });
-      body.ingredientData = ing;
-      Composite.add(world, body);
-    }
-
-    Events.on(engine, 'afterUpdate', () => {
-      const bodies = Composite.allBodies(world);
-      for (let i = bodies.length - 1; i >= 0; i--) {
-        const b = bodies[i];
-        if (!b.ingredientData) continue;
-
-        const dx = b.position.x - cauldronPos.x;
-        const dy = b.position.y - cauldronPos.y;
-        const inMouth = Math.abs(dx) < 68 && dy > -26 && dy < 38;
-
-        if (inMouth && mouseConstraint.body !== b) {
-          absorbIngredient(b);
-        }
-      }
-    });
-
-    function absorbIngredient(body) {
-      const ing = body.ingredientData;
-      Composite.remove(world, body);
-
-      if (cauldronItems.length >= 3) {
-        setWitchSpeech('"Kazan doldu evladım! Önce karıştır ya da kazanı boşalt."');
-        return;
-      }
-
-      cauldronItems.push(ing);
-      brewedPotion = null;
-      document.getElementById('btn-serve').disabled = true;
-      targetLiquidColor = ing.color;
-      playTone('splash');
-
-      for (let i = 0; i < 16; i++) {
-        bubbles.push({
-          x: cauldronPos.x + (Math.random() - 0.5) * 110,
-          y: cauldronPos.y - 10,
-          r: 4 + Math.random() * 8,
-          vy: 1.5 + Math.random() * 2.5,
-          color: ing.color,
+      for (let i = 0; i < 28; i++) {
+        pourStreams.push({
+          x: cauldronPos.x + 28 - i * 0.6 + (Math.random() - 0.5) * 6,
+          y: cauldronPos.y - 108 - i * 2.5,
+          vx: -0.6 + (Math.random() - 0.5) * 0.8,
+          vy: 3.8 + Math.random() * 2.2,
+          r: 4 + Math.random() * 3.5,
+          color: essence.color,
           alpha: 1
         });
       }
-
-      updateCauldronUI();
-      setWitchSpeech(`"Cumburlop! ${ing.name} kazana düştü! Mis gibi kokmaya başladı."`);
     }
 
-    function hexToRgb(hex) {
-      const num = parseInt(hex.replace('#', ''), 16);
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-    }
-
-    function lerpColor(a, b, t) {
-      const c1 = hexToRgb(a);
-      const c2 = hexToRgb(b);
-      const r = Math.round(c1.r + (c2.r - c1.r) * t);
-      const g = Math.round(c1.g + (c2.g - c1.g) * t);
-      const bl = Math.round(c1.b + (c2.b - c1.b) * t);
-      return `rgb(${r},${g},${bl})`;
+    function spawnSteamBurst(color, count = 24) {
+      for (let i = 0; i < count; i++) {
+        steamClouds.push({
+          x: cauldronPos.x + (Math.random() - 0.5) * 130,
+          y: cauldronPos.y - 20,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: 1.1 + Math.random() * 1.8,
+          r: 12 + Math.random() * 18,
+          color: color,
+          alpha: 0.65
+        });
+      }
     }
 
     Events.on(render, 'afterRender', () => {
@@ -752,20 +1076,56 @@
       const cx = cauldronPos.x;
       const cy = cauldronPos.y;
 
-      const grad = ctx.createRadialGradient(cx, cy - 10, 15, cx, cy - 10, 145);
-      grad.addColorStop(0, targetLiquidColor + '55');
+      // Ambient Cauldron Glow
+      const grad = ctx.createRadialGradient(cx, cy - 15, 20, cx, cy - 15, 165);
+      grad.addColorStop(0, targetLiquidColor + '66');
       grad.addColorStop(1, 'transparent');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(cx, cy - 10, 145, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 15, 165, 0, Math.PI * 2);
       ctx.fill();
 
+      // Continuous Gentle Steam when items or brewed potion exist
+      if (cauldronItems.length > 0 && Math.random() < (brewedPotion ? 0.45 : 0.18)) {
+        steamClouds.push({
+          x: cx + (Math.random() - 0.5) * 115,
+          y: cy - 22,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: 0.9 + Math.random() * 1.1,
+          r: 10 + Math.random() * 14,
+          color: brewedPotion ? brewedPotion.color : '#ffffff',
+          alpha: brewedPotion ? 0.45 : 0.22
+        });
+      }
+
+      // Render Steam Clouds behind/above rim
+      for (let i = steamClouds.length - 1; i >= 0; i--) {
+        const s = steamClouds[i];
+        s.x += s.vx;
+        s.y -= s.vy;
+        s.r += 0.22;
+        s.alpha -= 0.007;
+        if (s.alpha <= 0) { steamClouds.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        const sGrad = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, s.r);
+        sGrad.addColorStop(0, s.color);
+        sGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = sGrad;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Cauldron Legs
       ctx.fillStyle = '#18181b';
       ctx.beginPath();
-      ctx.roundRect(cx - 64, cy + 56, 18, 28, 6);
-      ctx.roundRect(cx + 46, cy + 56, 18, 28, 6);
+      ctx.roundRect(cx - 66, cy + 58, 18, 28, 6);
+      ctx.roundRect(cx + 48, cy + 58, 18, 28, 6);
       ctx.fill();
 
+      // Cauldron Body
       ctx.fillStyle = '#27272a';
       ctx.strokeStyle = '#e0b354';
       ctx.lineWidth = 3;
@@ -775,209 +1135,407 @@
       ctx.fill();
       ctx.stroke();
 
+      // Cauldron Liquid Surface
       ctx.fillStyle = targetLiquidColor;
       ctx.beginPath();
-      ctx.ellipse(cx, cy - 14, 78, 18, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy - 15, 82, 19, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Cauldron Rim
       ctx.strokeStyle = '#3f3f46';
       ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.ellipse(cx, cy - 14, 83, 21, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy - 15, 87, 22, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      if (Math.random() < 0.25) {
-        bubbles.push({
-          x: cx + (Math.random() - 0.5) * 120,
-          y: cy - 16,
-          r: 3 + Math.random() * 5,
-          vy: 0.8 + Math.random() * 1.4,
-          color: targetLiquidColor,
-          alpha: 0.85
-        });
+      // Render Tilted Pouring Bottle Animation
+      if (activePourBottle && activePourBottle.timer > 0) {
+        activePourBottle.timer--;
+        ctx.save();
+        ctx.translate(activePourBottle.x, activePourBottle.y);
+        ctx.rotate(-2.15);
+        // Bottle glass
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-14, -22, 28, 38, 8);
+        ctx.fill();
+        ctx.stroke();
+        // Liquid inside
+        ctx.fillStyle = activePourBottle.color;
+        ctx.beginPath();
+        ctx.roundRect(-11, -10, 22, 24, 6);
+        ctx.fill();
+        // Neck
+        ctx.fillStyle = '#e0b354';
+        ctx.fillRect(-6, -30, 12, 8);
+        ctx.restore();
       }
 
-      for (let i = bubbles.length - 1; i >= 0; i--) {
-        const b = bubbles[i];
-        b.y -= b.vy;
-        b.alpha -= 0.015;
-        if (b.alpha <= 0) {
-          bubbles.splice(i, 1);
+      // Render Pouring Liquid Stream Drops
+      for (let i = pourStreams.length - 1; i >= 0; i--) {
+        const p = pourStreams[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y >= cy - 14) {
+          pourStreams.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = b.alpha;
-        ctx.fillStyle = b.color;
+        ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
-
-      const bodies = Composite.allBodies(world);
-      ctx.font = '26px serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      bodies.forEach(b => {
-        if (!b.ingredientData) return;
-        ctx.save();
-        ctx.translate(b.position.x, b.position.y);
-        ctx.rotate(b.angle);
-        ctx.fillText(b.ingredientData.emoji, 0, 1);
-        ctx.restore();
-      });
     });
 
     Render.run(render);
-    const runner = Runner.create();
-    Runner.run(runner, engine);
+    Runner.run(Runner.create(), engine);
 
-    function updateCauldronUI() {
-      const box = document.getElementById('cauldron-list');
-      if (brewedPotion) {
-        box.innerHTML = `<span style="color:${brewedPotion.color}; font-weight:700;">🧪 Hazır: ${brewedPotion.name}</span>`;
+    // --- CORE MECHANICS ---
+    function getEssenceName(e) { return lang === 'en' ? e.en : e.tr; }
+    function getPotionName(p) { return lang === 'en' ? p.en : p.tr; }
+
+    function setWitchSpeech(keyObj) {
+      witchMessageKey = keyObj;
+      const t = UI_TEXT[lang];
+      const box = document.getElementById('witch-speech');
+      if (keyObj.type === 'welcome') box.textContent = t.witchWelcome;
+      else if (keyObj.type === 'full') box.textContent = t.witchFull;
+      else if (keyObj.type === 'pour') box.textContent = t.witchPour(getEssenceName(keyObj.item));
+      else if (keyObj.type === 'needMore') box.textContent = t.witchNeedMore;
+      else if (keyObj.type === 'brewed') box.textContent = t.witchBrewed(getPotionName(keyObj.potion));
+      else if (keyObj.type === 'bottled') box.textContent = t.witchBottled(getPotionName(keyObj.potion));
+      else if (keyObj.type === 'cleared') box.textContent = t.witchCleared;
+      else if (keyObj.type === 'success') box.textContent = t.witchSuccess(getPotionName(keyObj.potion));
+      else if (keyObj.type === 'fail') box.textContent = t.witchFail;
+      else if (keyObj.type === 'skip') box.textContent = t.witchSkip;
+    }
+
+    function pourEssenceIntoCauldron(essence) {
+      if (cauldronItems.length >= 3) {
+        setWitchSpeech({ type: 'full' });
         return;
       }
-      if (cauldronItems.length === 0) {
-        box.innerHTML = `<span>Kazan boş (0/3 malzeme)</span>`;
-      } else {
-        const tags = cauldronItems.map(i => `<span>${i.emoji} ${i.name}</span>`).join(' + ');
-        box.innerHTML = `${tags} <small>(${cauldronItems.length}/3)</small>`;
-      }
+      cauldronItems.push(essence);
+      brewedPotion = null;
+      document.getElementById('btn-bottle').disabled = true;
+      targetLiquidColor = essence.color;
+      triggerPourEffect(essence);
+      spawnSteamBurst(essence.color, 10);
+      updateCauldronUI();
+      setWitchSpeech({ type: 'pour', item: essence });
     }
 
-    function setWitchSpeech(text) {
-      document.getElementById('witch-speech').textContent = text;
-    }
-
-    function brewPotion() {
+    function brewCauldron() {
       if (cauldronItems.length < 2) {
-        setWitchSpeech('"Evladım kazana en az 2 malzeme atmalısın ki büyü tutsun!"');
+        setWitchSpeech({ type: 'needMore' });
         return;
       }
-
-      playTone('brew');
+      playSound('brew');
       const ids = cauldronItems.map(i => i.id);
-      let matched = RECIPES.find(r => r.ingredients.every(req => ids.includes(req)));
 
+      // 1. Check exact 3-ingredient secret match first
+      let matched = SECRET_RECIPES.find(r =>
+        r.ingredients.length === ids.length && r.ingredients.every(req => ids.includes(req))
+      );
+
+      // 2. Check Main Grimoire Recipes
       if (!matched) {
-        const mixColor = cauldronItems[cauldronItems.length - 1].color;
-        const adj = ['Parlak', 'Gizemli', 'Köpüklü', 'Sihirli', 'Tuhaf'][Math.floor(Math.random() * 5)];
-        const noun = ['Gökkuşağı', 'Bulut', 'Pırıltı', 'Şeker', 'Ayışığı'][Math.floor(Math.random() * 5)];
+        matched = GRIMOIRE_RECIPES.find(r => r.ingredients.every(req => ids.includes(req)));
+      }
+
+      // 3. Check 2-ingredient Secret Recipes
+      if (!matched) {
+        matched = SECRET_RECIPES.find(r =>
+          r.ingredients.length === 2 && r.ingredients.every(req => ids.includes(req))
+        );
+      }
+
+      // 4. Fallback Experimental Off-Book Potion
+      if (!matched) {
+        const lastColor = cauldronItems[cauldronItems.length - 1].color;
         matched = {
-          id: 'custom_mix',
-          name: `${adj} ${noun} İksiri`,
-          color: mixColor,
-          desc: 'Deneysel bir karışım! İçeni neşelendirir ve saçlarını rengârenk parlatır.'
+          id: 'exp_' + ids.join('_'),
+          en: 'Mystic Rainbow Elixir',
+          tr: 'Gizemli Gökkuşağı İksiri',
+          color: lastColor,
+          isSecret: true
         };
+      } else if (!GRIMOIRE_RECIPES.some(g => g.id === matched.id)) {
+        matched = { ...matched, isSecret: true };
       }
 
       brewedPotion = matched;
       targetLiquidColor = matched.color;
-      document.getElementById('btn-serve').disabled = false;
-
-      for (let i = 0; i < 32; i++) {
-        bubbles.push({
-          x: cauldronPos.x + (Math.random() - 0.5) * 140,
-          y: cauldronPos.y - 12,
-          r: 5 + Math.random() * 9,
-          vy: 2 + Math.random() * 3.5,
-          color: matched.color,
-          alpha: 1
-        });
-      }
-
+      document.getElementById('btn-bottle').disabled = false;
+      spawnSteamBurst(matched.color, 34);
       updateCauldronUI();
-      setWitchSpeech(`"İşte oldu! ${matched.name} hazır! Müşteriye ikram edebilirsin."`);
+      setWitchSpeech({ type: 'brewed', potion: matched });
     }
 
-    function clearCauldron() {
+    function bottlePotion() {
+      if (!brewedPotion) return;
+      playSound('bottle');
+      bottledPotion = brewedPotion;
+
+      const station = document.getElementById('bottled-station');
+      document.getElementById('ready-flask-liquid').setAttribute('fill', bottledPotion.color);
+      document.getElementById('ready-flask-name').textContent = getPotionName(bottledPotion);
+      document.getElementById('ready-flask-name').style.color = bottledPotion.color;
+      station.classList.add('visible');
+
+      setWitchSpeech({ type: 'bottled', potion: bottledPotion });
+      // Empty cauldron liquid after bottling
       cauldronItems = [];
       brewedPotion = null;
       targetLiquidColor = '#7b2cbf';
-      document.getElementById('btn-serve').disabled = true;
+      document.getElementById('btn-bottle').disabled = true;
       updateCauldronUI();
-      setWitchSpeech('"Kazanı pırıl pırıl temizledim. Yeni bir iksir yapalım!"');
     }
 
-    function loadCustomer(index) {
-      const c = CUSTOMERS[index % CUSTOMERS.length];
-      const av = document.getElementById('cust-avatar');
-      av.textContent = c.avatar;
-      av.style.transform = 'scale(1)';
-      document.getElementById('cust-name').textContent = c.name;
-      document.getElementById('cust-reward').textContent = `Ödül: +${c.reward} Altın`;
-      document.getElementById('cust-request').textContent = c.request;
+    function emptyCauldron() {
+      cauldronItems = [];
+      brewedPotion = null;
+      targetLiquidColor = '#7b2cbf';
+      document.getElementById('btn-bottle').disabled = true;
+      updateCauldronUI();
+      setWitchSpeech({ type: 'cleared' });
     }
 
-    function serveCustomer() {
-      if (!brewedPotion) return;
+    function triggerScoreBeam(points) {
+      const beam = document.getElementById('light-beam');
+      const txt = document.getElementById('beam-score-text');
+      txt.textContent = lang === 'en' ? `+${points} SCORE! ✨` : `+${points} PUAN! ✨`;
+      beam.classList.remove('active');
+      void beam.offsetWidth;
+      beam.classList.add('active');
+    }
+
+    function deliverPotionToCustomer() {
+      if (!bottledPotion) return;
       const c = CUSTOMERS[currentCustomerIndex % CUSTOMERS.length];
       const av = document.getElementById('cust-avatar');
 
-      if (brewedPotion.id === c.targetRecipe) {
-        playTone('success');
-        gold += c.reward;
+      if (bottledPotion.id === c.targetRecipe) {
+        playSound('success');
+        score += c.reward;
         rep += 1;
-        document.getElementById('gold-count').textContent = gold;
+        document.getElementById('score-count').textContent = score;
         document.getElementById('rep-count').textContent = rep;
 
+        triggerScoreBeam(c.reward);
         av.textContent = c.transformedAvatar;
-        av.style.transform = 'scale(1.22) rotate(8deg)';
-        document.getElementById('cust-request').textContent = c.successLine;
-        setWitchSpeech(`"Aferin benim çırağıma! Tam istediği ${brewedPotion.name} oldu!"`);
+        av.style.transform = 'scale(1.24) rotate(8deg)';
+        document.getElementById('cust-request').textContent = lang === 'en' ? c.okEn : c.okTr;
+        setWitchSpeech({ type: 'success', potion: bottledPotion });
 
-        clearCauldron();
+        document.getElementById('bottled-station').classList.remove('visible');
+        bottledPotion = null;
+
         setTimeout(() => {
           currentCustomerIndex++;
-          loadCustomer(currentCustomerIndex);
+          renderCustomer();
         }, 2600);
       } else {
-        playTone('splash');
-        av.textContent = '😵‍💫';
+        playSound('fail');
+        rep = Math.max(0, rep - 1);
+        document.getElementById('rep-count').textContent = rep;
+        av.textContent = '🤢';
         av.style.transform = 'scale(1.12)';
-        setWitchSpeech('"Eyvah! Bu müşterinin istediği iksir değil ama yine de çok eğlendi. Büyü Kitabı\'na göz at!"');
-        clearCauldron();
+        setWitchSpeech({ type: 'fail' });
+
+        document.getElementById('bottled-station').classList.remove('visible');
+        bottledPotion = null;
       }
     }
 
-    const grid = document.getElementById('ingredients-grid');
-    INGREDIENTS.forEach(ing => {
-      const btn = document.createElement('button');
-      btn.className = 'ing-btn';
-      btn.innerHTML = `
-        <span class="ing-icon">${ing.emoji}</span>
-        <span class="ing-name">${ing.name}</span>
-        <span class="ing-tag" style="background:${ing.tagBg};">${ing.tag}</span>
+    // --- UI RENDERING & TRANSLATION ---
+    function updateCauldronUI() {
+      const t = UI_TEXT[lang];
+      const box = document.getElementById('cauldron-list');
+      if (brewedPotion) {
+        const secretBadge = brewedPotion.isSecret ? `<span style="color:#fee440; font-size:0.74rem;">${t.discoveredSecret}</span> ` : '';
+        box.innerHTML = `${secretBadge}<span style="color:${brewedPotion.color}; font-weight:700;">🔥 ${t.readyInCauldron} ${getPotionName(brewedPotion)}</span>`;
+        return;
+      }
+      if (cauldronItems.length === 0) {
+        box.innerHTML = `<span>${t.cauldronEmpty}</span>`;
+      } else {
+        const list = cauldronItems.map(i => `<span style="color:${i.color}; font-weight:700;">🧪 ${getEssenceName(i)}</span>`).join(' + ');
+        box.innerHTML = `${list} <small>(${cauldronItems.length}/3)</small>`;
+      }
+    }
+
+    function buildBottleSVG(color) {
+      return `
+        <svg width="36" height="44" viewBox="0 0 40 48">
+          <rect x="16" y="2" width="8" height="6" rx="2" fill="#d4a373"/>
+          <rect x="14" y="7" width="12" height="4" rx="1.5" fill="#e0b354"/>
+          <path d="M16 11 L16 18 L8 36 C6 40 9 45 14 45 L26 45 C31 45 34 40 32 36 L24 18 L24 11 Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="1.8"/>
+          <path d="M10 31 L30 31 L31 36 C32 39 30 43 26 43 L14 43 C10 43 8 39 9 36 Z" fill="${color}"/>
+        </svg>
       `;
-      btn.addEventListener('click', () => spawnIngredient(ing));
-      grid.appendChild(btn);
+    }
+
+    function renderShelves() {
+      const container = document.getElementById('shelves-container');
+      container.innerHTML = '';
+      for (let i = 0; i < ESSENCES.length; i += 2) {
+        const shelf = document.createElement('div');
+        shelf.className = 'wooden-shelf';
+        const row = document.createElement('div');
+        row.className = 'shelf-row';
+
+        [ESSENCES[i], ESSENCES[i + 1]].forEach(ess => {
+          if (!ess) return;
+          const card = document.createElement('div');
+          card.className = 'shelf-bottle';
+          card.draggable = true;
+          card.innerHTML = `
+            ${buildBottleSVG(ess.color)}
+            <span class="bottle-name">${getEssenceName(ess)}</span>
+            <span class="bottle-tag" style="background:${ess.color}33; color:${ess.color}; border:1px solid ${ess.color}66;">
+              ${lang === 'en' ? ess.tagEn : ess.tagTr}
+            </span>
+          `;
+          card.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'essence', id: ess.id }));
+          });
+          card.addEventListener('click', () => pourEssenceIntoCauldron(ess));
+          row.appendChild(card);
+        });
+
+        const plank = document.createElement('div');
+        plank.className = 'shelf-plank';
+        shelf.appendChild(row);
+        shelf.appendChild(plank);
+        container.appendChild(shelf);
+      }
+    }
+
+    function renderGrimoire() {
+      const list = document.getElementById('recipe-list');
+      list.innerHTML = '';
+      GRIMOIRE_RECIPES.forEach(r => {
+        const combo = r.ingredients.map(id => {
+          const found = ESSENCES.find(x => x.id === id);
+          return `🧪 ${getEssenceName(found)}`;
+        }).join(' + ');
+
+        const item = document.createElement('div');
+        item.className = 'recipe-item';
+        item.style.borderLeftColor = r.color;
+        item.innerHTML = `
+          <h4 style="color:${r.color};">${getPotionName(r)}</h4>
+          <p>${lang === 'en' ? r.descEn : r.descTr}</p>
+          <div class="recipe-combo">${combo}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderCustomer() {
+      const t = UI_TEXT[lang];
+      const c = CUSTOMERS[currentCustomerIndex % CUSTOMERS.length];
+      const av = document.getElementById('cust-avatar');
+      av.textContent = c.avatar;
+      av.style.transform = 'scale(1)';
+      document.getElementById('cust-name').textContent = lang === 'en' ? c.nameEn : c.nameTr;
+      document.getElementById('cust-reward').textContent = `${t.reward}: +${c.reward} ${t.score}`;
+      document.getElementById('cust-request').textContent = lang === 'en' ? c.reqEn : c.reqTr;
+    }
+
+    function applyLanguage() {
+      const t = UI_TEXT[lang];
+      document.getElementById('ui-intro-title').textContent = t.title;
+      document.getElementById('ui-intro-desc').textContent = t.introDesc;
+      document.getElementById('btn-start-game').textContent = t.startBtn;
+      document.getElementById('ui-header-title').textContent = t.title;
+      document.getElementById('ui-score-label').textContent = t.score;
+      document.getElementById('ui-rep-label').textContent = t.rep;
+      document.getElementById('ui-grimoire-btn').textContent = t.grimoireBtn;
+      document.getElementById('ui-left-title').textContent = t.leftTitle;
+      document.getElementById('ui-cust-panel-title').textContent = t.custPanelTitle;
+      document.getElementById('ui-drop-hint').textContent = t.dropHint;
+      document.getElementById('ui-skip-btn').textContent = t.skipBtn;
+      document.getElementById('ui-stage-hint').textContent = t.stageHint;
+      document.getElementById('ui-ready-flask-title').textContent = t.readyFlaskTitle;
+      document.getElementById('ui-drag-cust-sub').textContent = t.dragCustSub;
+      document.getElementById('ui-brew-btn').textContent = t.brewBtn;
+      document.getElementById('ui-bottle-btn').textContent = t.bottleBtn;
+      document.getElementById('ui-clear-btn').textContent = t.clearBtn;
+      document.getElementById('ui-shelf-title').textContent = t.shelfTitle;
+      document.getElementById('ui-shelf-sub').textContent = t.shelfSub;
+      document.getElementById('ui-grim-title').textContent = t.grimTitle;
+      document.getElementById('ui-grim-desc').textContent = t.grimDesc;
+
+      if (bottledPotion) {
+        document.getElementById('ready-flask-name').textContent = getPotionName(bottledPotion);
+      }
+
+      renderShelves();
+      renderGrimoire();
+      renderCustomer();
+      updateCauldronUI();
+      setWitchSpeech(witchMessageKey);
+    }
+
+    // --- DRAG & DROP HANDLERS ---
+    stage.addEventListener('dragover', (e) => e.preventDefault());
+    stage.addEventListener('drop', (e) => {
+      e.preventDefault();
+      try {
+        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+        if (data.type === 'essence') {
+          const ess = ESSENCES.find(x => x.id === data.id);
+          if (ess) pourEssenceIntoCauldron(ess);
+        }
+      } catch (_) {}
     });
 
-    const recipeList = document.getElementById('recipe-list');
-    RECIPES.forEach(r => {
-      const ingNames = r.ingredients.map(id => {
-        const found = INGREDIENTS.find(x => x.id === id);
-        return `${found.emoji} ${found.name}`;
-      }).join(' + ');
+    const draggableFlask = document.getElementById('draggable-flask');
+    draggableFlask.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'bottled_potion' }));
+    });
+    draggableFlask.addEventListener('click', deliverPotionToCustomer);
 
-      const card = document.createElement('div');
-      card.className = 'recipe-item';
-      card.style.borderLeftColor = r.color;
-      card.innerHTML = `
-        <h4 style="color:${r.color};">${r.name}</h4>
-        <p>${r.desc}</p>
-        <div class="recipe-combo">${ingNames}</div>
-      `;
-      recipeList.appendChild(card);
+    const custDropZone = document.getElementById('customer-drop-zone');
+    custDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      custDropZone.classList.add('drag-hover');
+    });
+    custDropZone.addEventListener('dragleave', () => custDropZone.classList.remove('drag-hover'));
+    custDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      custDropZone.classList.remove('drag-hover');
+      try {
+        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+        if (data.type === 'bottled_potion') deliverPotionToCustomer();
+      } catch (_) {}
     });
 
-    document.getElementById('btn-brew').addEventListener('click', brewPotion);
-    document.getElementById('btn-clear').addEventListener('click', clearCauldron);
-    document.getElementById('btn-serve').addEventListener('click', serveCustomer);
+    // --- BUTTON EVENTS ---
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      document.getElementById('intro-screen').classList.add('hidden');
+      playSound('brew');
+    });
+
+    function toggleLanguage() {
+      lang = lang === 'en' ? 'tr' : 'en';
+      applyLanguage();
+    }
+    document.getElementById('btn-lang').addEventListener('click', toggleLanguage);
+    document.getElementById('btn-lang-intro').addEventListener('click', toggleLanguage);
+
+    document.getElementById('btn-brew').addEventListener('click', brewCauldron);
+    document.getElementById('btn-bottle').addEventListener('click', bottlePotion);
+    document.getElementById('btn-clear').addEventListener('click', emptyCauldron);
     document.getElementById('btn-skip').addEventListener('click', () => {
       currentCustomerIndex++;
-      loadCustomer(currentCustomerIndex);
-      setWitchSpeech('"Sıradaki müşteri buyursun!"');
+      renderCustomer();
+      setWitchSpeech({ type: 'skip' });
     });
 
     const modal = document.getElementById('grimoire-modal');
@@ -987,14 +1545,11 @@
 
     document.getElementById('btn-sound').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+      e.target.textContent = soundEnabled ? '🔊' : '🔇';
     });
 
-    loadCustomer(0);
-    setTimeout(() => {
-      spawnIngredient(INGREDIENTS[0]);
-      spawnIngredient(INGREDIENTS[1]);
-    }, 450);
+    // Initial Render
+    applyLanguage();
   </script>
 </body>
 </html>
