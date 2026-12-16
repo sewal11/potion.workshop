@@ -47,11 +47,7 @@
     }
     .intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    .intro-lang-bar {
-      position: absolute;
-      top: 20px;
-      right: 24px;
-    }
+    .intro-lang-bar { position: absolute; top: 20px; right: 24px; }
 
     .intro-card {
       background: rgba(24, 13, 46, 0.85);
@@ -73,11 +69,7 @@
       text-shadow: 0 0 18px rgba(224, 179, 84, 0.7);
     }
 
-    .intro-sub {
-      font-size: 1rem;
-      line-height: 1.55;
-      color: #ebd9ff;
-    }
+    .intro-sub { font-size: 1rem; line-height: 1.55; color: #ebd9ff; }
 
     .btn-start {
       background: linear-gradient(135deg, #fee440, #e0b354, #f15bb5);
@@ -226,12 +218,12 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
     .customer-box.drag-hover {
       border-color: #00f5d4;
-      background: rgba(0, 245, 212, 0.14);
-      box-shadow: 0 0 24px rgba(0, 245, 212, 0.45);
+      background: rgba(0, 245, 212, 0.16);
+      box-shadow: 0 0 26px rgba(0, 245, 212, 0.5);
       transform: scale(1.02);
     }
 
@@ -272,11 +264,7 @@
     }
 
     /* WOODEN SHELVES FOR BOTTLES */
-    .shelves-container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .shelves-container { display: flex; flex-direction: column; gap: 12px; }
 
     .wooden-shelf {
       background: linear-gradient(180deg, rgba(61, 33, 18, 0.45) 0%, rgba(42, 21, 10, 0.75) 100%);
@@ -313,16 +301,20 @@
       cursor: grab;
       transition: transform 0.18s, border-color 0.18s, background 0.18s;
       text-align: center;
+      touch-action: none;
     }
     .shelf-bottle:hover {
       transform: translateY(-4px);
       border-color: var(--border-gold);
       background: rgba(224, 179, 84, 0.15);
     }
-    .shelf-bottle:active { cursor: grabbing; }
+    .shelf-bottle.being-dragged {
+      opacity: 0.35;
+      transform: scale(0.95);
+    }
 
-    .bottle-name { font-size: 0.76rem; font-weight: 700; }
-    .bottle-tag { font-size: 0.65rem; padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+    .bottle-name { font-size: 0.76rem; font-weight: 700; pointer-events: none; }
+    .bottle-tag { font-size: 0.65rem; padding: 1px 6px; border-radius: 6px; font-weight: 600; pointer-events: none; }
 
     /* CENTER CAULDRON STAGE */
     .cauldron-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
@@ -349,7 +341,7 @@
       position: absolute;
       top: 52px;
       left: 20px;
-      background: rgba(20, 11, 38, 0.9);
+      background: rgba(20, 11, 38, 0.92);
       border: 2px solid var(--border-gold);
       border-radius: 18px;
       padding: 10px 14px;
@@ -373,9 +365,9 @@
       flex-direction: column;
       align-items: center;
       transition: transform 0.15s;
+      touch-action: none;
     }
     .draggable-potion-flask:hover { transform: scale(1.07); }
-    .draggable-potion-flask:active { cursor: grabbing; }
 
     .cauldron-hud {
       position: absolute;
@@ -406,6 +398,33 @@
 
     .cauldron-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
+    /* FLOATING HELD BOTTLE (REAL-TIME CURSOR TRACKING & POURING TILT) */
+    .held-bottle-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 200;
+      display: none;
+      transform-origin: center center;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+    }
+
+    .pour-progress-ring {
+      position: fixed;
+      pointer-events: none;
+      z-index: 199;
+      display: none;
+      transform: translate(-50%, -115%);
+      background: rgba(15, 8, 32, 0.9);
+      border: 1px solid var(--border-gold);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fee440;
+      white-space: nowrap;
+    }
+
     /* SCORE LIGHT BEAM BURST */
     .light-beam-overlay {
       position: fixed;
@@ -417,9 +436,7 @@
       justify-content: center;
       opacity: 0;
     }
-    .light-beam-overlay.active {
-      animation: beamFlash 1.7s ease-out forwards;
-    }
+    .light-beam-overlay.active { animation: beamFlash 1.7s ease-out forwards; }
     .beam-rays {
       position: absolute;
       width: 520px;
@@ -497,6 +514,10 @@
 </head>
 <body>
 
+  <!-- FLOATING HELD BOTTLE ELEMENT -->
+  <div class="held-bottle-ghost" id="held-bottle-ghost"></div>
+  <div class="pour-progress-ring" id="pour-progress-label">💧 Pouring... 0%</div>
+
   <!-- INTRO SCREEN -->
   <div class="intro-overlay" id="intro-screen">
     <div class="intro-lang-bar">
@@ -531,7 +552,7 @@
       </svg>
       <h1 class="intro-title" id="ui-intro-title">Potion Workshop</h1>
       <p class="intro-sub" id="ui-intro-desc">
-        Welcome to Granny Witch's magical apothecary! Drag colorful essence bottles from the wooden shelves, pour them into the bubbling cauldron, brew mysterious potions, bottle your creation, and drag it to your customers!
+        Welcome to Granny Witch's magical apothecary! Grab and drag colorful essence bottles from the wooden shelves, hold them over the cauldron to tilt and pour the liquid in, brew mysterious potions, bottle your creation, and drag it to your customers!
       </p>
       <button class="btn-start" id="btn-start-game">🔥 Start Brewing</button>
     </div>
@@ -540,7 +561,7 @@
   <!-- SCORE LIGHT BEAM OVERLAY -->
   <div class="light-beam-overlay" id="light-beam">
     <div class="beam-rays"></div>
-    <div class="beam-score-text" id="beam-score-text">+50 PTS! ✨</div>
+    <div class="beam-score-text" id="beam-score-text">+50 SCORE! ✨</div>
   </div>
 
   <!-- HEADER -->
@@ -603,29 +624,29 @@
         <div class="customer-request" id="cust-request"></div>
         <div class="drop-hint" id="ui-drop-hint">🧪 Drag & drop the bottled potion here!</div>
         <div style="display:flex; justify-content:flex-end;">
-          <button class="btn btn-danger" id="btn-skip" style="padding:5px 10px; font-size:0.78rem;">⏭️ <span id="ui-skip-btn">Next Customer</span></button>
+          <button class="btn btn-danger" id="btn-skip" style="padding:5px 10px; font-size:0.78rem;">⏭️ <span id="ui-skip-btn">Next</span></button>
         </div>
       </div>
     </aside>
 
-    <!-- CENTER STAGE: CAULDRON & POURING PHYSICS -->
+    <!-- CENTER STAGE: CAULDRON & INTERACTIVE POURING -->
     <section class="cauldron-stage" id="stage-container">
-      <div class="hint-pill" id="ui-stage-hint">✨ Drag bottles from the right shelf over the cauldron to pour!</div>
+      <div class="hint-pill" id="ui-stage-hint">✨ Grab a bottle from the shelf and hold it over the cauldron to pour!</div>
       <canvas id="physics-canvas"></canvas>
 
       <!-- READY BOTTLED POTION BOX -->
       <div class="bottled-station" id="bottled-station">
         <div style="font-size:0.75rem; font-weight:700; color:#fee440;" id="ui-ready-flask-title">Ready to Serve!</div>
-        <div class="draggable-potion-flask" id="draggable-flask" draggable="true">
-          <svg id="ready-flask-svg" width="46" height="54" viewBox="0 0 48 56">
+        <div class="draggable-potion-flask" id="draggable-flask">
+          <svg id="ready-flask-svg" width="46" height="54" viewBox="0 0 48 56" style="pointer-events:none;">
             <rect x="19" y="3" width="10" height="7" rx="2" fill="#d4a373"/>
             <rect x="17" y="9" width="14" height="5" rx="2" fill="#e0b354"/>
             <path d="M20 14 L20 22 L9 44 C7 48 10 53 15 53 L33 53 C38 53 41 48 39 44 L28 22 L28 14 Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="2"/>
             <path id="ready-flask-liquid" d="M12 39 L36 39 L38 44 C39 47 37 51 33 51 L15 51 C11 51 9 47 10 44 Z" fill="#ff70a6"/>
           </svg>
-          <span style="font-size:0.76rem; font-weight:700; text-align:center;" id="ready-flask-name">Chubby Kitty</span>
+          <span style="font-size:0.76rem; font-weight:700; text-align:center; pointer-events:none;" id="ready-flask-name">Chubby Kitty</span>
         </div>
-        <div style="font-size:0.68rem; opacity:0.85;" id="ui-drag-cust-sub">Drag to customer →</div>
+        <div style="font-size:0.68rem; opacity:0.85;" id="ui-drag-cust-sub">Drag to customer ←</div>
       </div>
 
       <!-- CAULDRON HUD -->
@@ -643,7 +664,7 @@
     <aside class="panel right">
       <div class="panel-title" id="ui-shelf-title">Potion Essence Shelves</div>
       <p style="font-size:0.75rem; text-align:center; opacity:0.85;" id="ui-shelf-sub">
-        Drag a bottle to the cauldron (or click) to pour its magic!
+        Hold & drag a bottle over the cauldron to tilt and pour!
       </p>
       <div class="shelves-container" id="shelves-container"></div>
     </aside>
@@ -657,7 +678,7 @@
         <button class="btn btn-danger" id="btn-close-grimoire">✕</button>
       </div>
       <p style="font-size:0.82rem; opacity:0.9;" id="ui-grim-desc">
-        Pour 2 or 3 essences into the cauldron and boil! Beyond these main recipes, dozens of secret combinations await discovery.
+        Pour 2 or 3 essences into the cauldron and boil! Plus, over 14 secret off-book potions can be discovered by experimenting.
       </p>
       <div class="recipe-list" id="recipe-list"></div>
     </div>
@@ -670,7 +691,7 @@
     const UI_TEXT = {
       en: {
         title: 'Potion Workshop',
-        introDesc: "Welcome to Granny Witch's magical apothecary! Drag colorful essence bottles from the wooden shelves, pour them into the bubbling cauldron, brew mysterious potions, bottle your creation, and drag it to your customers!",
+        introDesc: "Welcome to Granny Witch's magical apothecary! Grab and drag colorful essence bottles from the wooden shelves, hold them over the cauldron to tilt and pour the liquid in, brew mysterious potions, bottle your creation, and drag it to your customers!",
         startBtn: '🔥 Start Brewing',
         score: 'Score',
         rep: 'Reputation',
@@ -680,20 +701,21 @@
         reward: 'Reward',
         dropHint: '🧪 Drag & drop the bottled potion here!',
         skipBtn: 'Next',
-        stageHint: '✨ Drag bottles from the right shelf over the cauldron to pour!',
+        stageHint: '✨ Grab a bottle from the shelf and hold it over the cauldron to pour!',
         readyFlaskTitle: 'Ready to Serve!',
         dragCustSub: 'Drag to customer ←',
         brewBtn: 'Brew & Boil',
         bottleBtn: 'Bottle Potion',
         clearBtn: 'Empty',
         shelfTitle: 'Potion Essence Shelves',
-        shelfSub: 'Drag a bottle onto the cauldron (or click) to pour!',
+        shelfSub: 'Click & hold a bottle, drag it over the cauldron to pour!',
         grimTitle: '📖 Ancient Grimoire (Main Recipes)',
-        grimDesc: 'Pour 2 or 3 essences into the cauldron and boil! Plus, over 12 secret off-book potions can be discovered by experimenting.',
+        grimDesc: 'Pour 2 or 3 essences into the cauldron and boil! Plus, over 14 secret off-book potions can be discovered by experimenting.',
         cauldronEmpty: 'Cauldron is empty (0/3 essences)',
         readyInCauldron: 'Brewed in cauldron:',
         discoveredSecret: '✨ SECRET OFF-BOOK POTION!',
-        witchWelcome: '"Welcome dearie! Drag a bottle from the shelf and pour it into my cauldron!"',
+        pouringText: (pct) => `💧 Pouring... ${pct}%`,
+        witchWelcome: '"Welcome dearie! Grab a bottle from the shelf, hold it over my cauldron, and watch it pour!"',
         witchFull: '"The cauldron is full! Boil it first or empty it out."',
         witchPour: (name) => `"Splash! ${name} poured smoothly into the cauldron!"`,
         witchNeedMore: '"You must pour at least 2 essences before boiling, my apprentice!"',
@@ -706,7 +728,7 @@
       },
       tr: {
         title: 'İksir Atölyesi',
-        introDesc: 'Büyücü Nine\'nin sihirli dükkânına hoş geldin! Sağdaki ahşap raflardan iksir şişelerini alıp kazana dök, fokurdayarak kaynat, oluşan büyüyü şişele ve müşteriye sürükleyerek ikram et!',
+        introDesc: 'Büyücü Nine\'nin sihirli dükkânına hoş geldin! Sağdaki ahşap raflardan iksir şişelerini basılı tutup kazanın üzerine sürükle; şişe eğilip içindeki sıvıyı kazana döksün! Kaynat, şişele ve müşteriye sürükleyip ikram et!',
         startBtn: '🔥 Kaynatmaya Başla',
         score: 'Puan',
         rep: 'İtibar',
@@ -716,20 +738,21 @@
         reward: 'Ödül',
         dropHint: '🧪 Şişelenen iksiri buraya sürükle!',
         skipBtn: 'Sıradaki',
-        stageHint: '✨ Sağdaki raftan şişeyi tutup kazanın üzerine getirerek dök!',
+        stageHint: '✨ Sağdaki raftan şişeyi basılı tutup kazanın üzerine getir ve dök!',
         readyFlaskTitle: 'Sunuma Hazır!',
         dragCustSub: 'Müşteriye sürükle ←',
         brewBtn: 'Karıştır & Kaynat',
         bottleBtn: 'İksiri Şişele',
         clearBtn: 'Boşalt',
         shelfTitle: 'İksir Özü Rafları',
-        shelfSub: 'Şişeyi kazanın üzerine sürükle (veya tıkla) ve dök!',
+        shelfSub: 'Şişeye basılı tut, kazanın üzerine sürükle ve eğip dök!',
         grimTitle: '📖 Kadim Büyü Kitabı (Ana Tarifler)',
-        grimDesc: 'Kazana 2 veya 3 öz döküp kaynat! Kitaptakilere ek olarak deneyerek bulabileceğin 12\'den fazla gizli iksir daha var.',
+        grimDesc: 'Kazana 2 veya 3 öz döküp kaynat! Kitaptakilere ek olarak deneyerek bulabileceğin 14\'ten fazla gizli iksir daha var.',
         cauldronEmpty: 'Kazan boş (0/3 öz)',
         readyInCauldron: 'Kazanda pişti:',
         discoveredSecret: '✨ KİTAP DIŞI GİZLİ İKSİR!',
-        witchWelcome: '"Hoş geldin evladım! Sağdaki raftan bir şişe al ve kazana dök!"',
+        pouringText: (pct) => `💧 Dökülüyor... %${pct}`,
+        witchWelcome: '"Hoş geldin evladım! Sağdaki raftan bir şişeyi basılı tut, kazanın üzerine getir ve dök!"',
         witchFull: '"Kazan doldu evladım! Önce kaynat ya da kazanı boşalt."',
         witchPour: (name) => `"Şırıl şırıl! ${name} kazana döküldü!"`,
         witchNeedMore: '"Kaynatmadan önce kazana en az 2 öz dökmelisin çırağım!"',
@@ -915,26 +938,47 @@
       volume: 0.01
     });
 
+    let lastPourTickSound = 0;
+    function playPourTick(progress) {
+      if (!soundEnabled) return;
+      const nowMs = performance.now();
+      if (nowMs - lastPourTickSound < 110) return;
+      lastPourTickSound = nowMs;
+
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      dummyHowl.play();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340 + progress * 320, now);
+      osc.frequency.exponentialRampToValueAtTime(220 + progress * 260, now + 0.09);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.005, now + 0.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
     function playSound(type) {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       dummyHowl.play();
       const now = audioCtx.currentTime;
 
-      if (type === 'pour') {
-        for (let i = 0; i < 5; i++) {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(320 + i * 65, now + i * 0.06);
-          osc.frequency.exponentialRampToValueAtTime(190, now + i * 0.06 + 0.09);
-          gain.gain.setValueAtTime(0.14, now + i * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.06 + 0.1);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.1);
-        }
+      if (type === 'splash') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
       } else if (type === 'brew') {
         [392, 493.88, 587.33, 783.99].forEach((freq, idx) => {
           const o = audioCtx.createOscillator();
@@ -998,13 +1042,24 @@
     let currentCustomerIndex = 0;
     let witchMessageKey = { type: 'welcome' };
 
+    // --- REAL-TIME POINTER DRAG & POUR STATE ---
+    let dragState = {
+      active: false,
+      type: null, // 'essence' or 'bottled'
+      item: null,
+      clientX: 0,
+      clientY: 0,
+      isOverCauldron: false,
+      pourProgress: 0, // 0 to 1
+      sourceEl: null
+    };
+
     // --- MATTER.JS + POURING & STEAM PARTICLES ---
-    const { Engine, Render, Runner, Bodies, Composite, Events } = Matter;
+    const { Engine, Render, Runner, Events } = Matter;
     const stage = document.getElementById('stage-container');
     const canvas = document.getElementById('physics-canvas');
 
     const engine = Engine.create();
-    const world = engine.world;
     let width = stage.clientWidth;
     let height = stage.clientHeight;
     canvas.width = width;
@@ -1030,32 +1085,9 @@
     }
     window.addEventListener('resize', resizeStage);
 
-    // Visual Particle Systems: Liquid Drops, Pouring Animation, Steam Clouds
     let pourStreams = [];
+    let splashDroplets = [];
     let steamClouds = [];
-    let activePourBottle = null;
-
-    function triggerPourEffect(essence) {
-      playSound('pour');
-      activePourBottle = {
-        color: essence.color,
-        x: cauldronPos.x + 68,
-        y: cauldronPos.y - 125,
-        timer: 36
-      };
-
-      for (let i = 0; i < 28; i++) {
-        pourStreams.push({
-          x: cauldronPos.x + 28 - i * 0.6 + (Math.random() - 0.5) * 6,
-          y: cauldronPos.y - 108 - i * 2.5,
-          vx: -0.6 + (Math.random() - 0.5) * 0.8,
-          vy: 3.8 + Math.random() * 2.2,
-          r: 4 + Math.random() * 3.5,
-          color: essence.color,
-          alpha: 1
-        });
-      }
-    }
 
     function spawnSteamBurst(color, count = 24) {
       for (let i = 0; i < count; i++) {
@@ -1071,10 +1103,88 @@
       }
     }
 
+    function updateInteractivePouring() {
+      if (!dragState.active || dragState.type !== 'essence') return;
+
+      const stageRect = stage.getBoundingClientRect();
+      const relX = dragState.clientX - stageRect.left;
+      const relY = dragState.clientY - stageRect.top;
+
+      // Check if cursor holding the bottle is above/over the cauldron mouth
+      const dx = relX - cauldronPos.x;
+      const dy = relY - (cauldronPos.y - 75);
+      const overZone = Math.abs(dx) < 125 && dy > -140 && dy < 95;
+
+      dragState.isOverCauldron = overZone;
+      const ghost = document.getElementById('held-bottle-ghost');
+      const label = document.getElementById('pour-progress-label');
+
+      if (overZone) {
+        if (cauldronItems.length >= 3) {
+          setWitchSpeech({ type: 'full' });
+          ghost.style.transform = 'translate(-50%, -50%) rotate(0deg) scale(1.1)';
+          label.style.display = 'none';
+          return;
+        }
+
+        // Tilt bottle toward cauldron center!
+        const tiltAngle = dx >= 0 ? -115 : 115;
+        ghost.style.transform = `translate(-50%, -50%) rotate(${tiltAngle}deg) scale(1.18)`;
+
+        // Increase pour progress smoothly while held over cauldron
+        dragState.pourProgress = Math.min(1, dragState.pourProgress + 0.024);
+        const pct = Math.round(dragState.pourProgress * 100);
+        label.style.display = 'block';
+        label.style.left = `${dragState.clientX}px`;
+        label.style.top = `${dragState.clientY - 36}px`;
+        label.textContent = UI_TEXT[lang].pouringText(pct);
+
+        playPourTick(dragState.pourProgress);
+
+        // Emit continuous stream droplets from tilted bottle spout down into cauldron liquid
+        const spoutX = relX + (dx >= 0 ? -24 : 24);
+        const spoutY = relY + 14;
+        for (let k = 0; k < 3; k++) {
+          pourStreams.push({
+            x: spoutX + (Math.random() - 0.5) * 5,
+            y: spoutY,
+            vx: (cauldronPos.x - spoutX) * 0.045 + (Math.random() - 0.5) * 0.7,
+            vy: 4.5 + Math.random() * 2.2,
+            r: 4 + Math.random() * 3,
+            color: dragState.item.color
+          });
+        }
+
+        // Complete pour when 100% reached
+        if (dragState.pourProgress >= 1) {
+          const pouredEssence = dragState.item;
+          completeEssencePour(pouredEssence);
+          endDrag();
+        }
+      } else {
+        ghost.style.transform = 'translate(-50%, -50%) rotate(-12deg) scale(1.12)';
+        label.style.display = 'none';
+      }
+    }
+
     Events.on(render, 'afterRender', () => {
+      updateInteractivePouring();
+
       const ctx = render.context;
       const cx = cauldronPos.x;
       const cy = cauldronPos.y;
+
+      // Highlight Cauldron Target Ring while dragging an essence bottle
+      if (dragState.active && dragState.type === 'essence') {
+        ctx.save();
+        ctx.strokeStyle = dragState.isOverCauldron ? '#00f5d4' : 'rgba(224, 179, 84, 0.55)';
+        ctx.lineWidth = dragState.isOverCauldron ? 4 : 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 85, 105, 36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Ambient Cauldron Glow
       const grad = ctx.createRadialGradient(cx, cy - 15, 20, cx, cy - 15, 165);
@@ -1085,8 +1195,8 @@
       ctx.arc(cx, cy - 15, 165, 0, Math.PI * 2);
       ctx.fill();
 
-      // Continuous Gentle Steam when items or brewed potion exist
-      if (cauldronItems.length > 0 && Math.random() < (brewedPotion ? 0.45 : 0.18)) {
+      // Continuous Gentle Steam
+      if (cauldronItems.length > 0 && Math.random() < (brewedPotion ? 0.45 : 0.2)) {
         steamClouds.push({
           x: cx + (Math.random() - 0.5) * 115,
           y: cy - 22,
@@ -1094,11 +1204,11 @@
           vy: 0.9 + Math.random() * 1.1,
           r: 10 + Math.random() * 14,
           color: brewedPotion ? brewedPotion.color : '#ffffff',
-          alpha: brewedPotion ? 0.45 : 0.22
+          alpha: brewedPotion ? 0.45 : 0.24
         });
       }
 
-      // Render Steam Clouds behind/above rim
+      // Render Steam Clouds
       for (let i = steamClouds.length - 1; i >= 0; i--) {
         const s = steamClouds[i];
         s.x += s.vx;
@@ -1148,37 +1258,25 @@
       ctx.ellipse(cx, cy - 15, 87, 22, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Render Tilted Pouring Bottle Animation
-      if (activePourBottle && activePourBottle.timer > 0) {
-        activePourBottle.timer--;
-        ctx.save();
-        ctx.translate(activePourBottle.x, activePourBottle.y);
-        ctx.rotate(-2.15);
-        // Bottle glass
-        ctx.fillStyle = 'rgba(255,255,255,0.25)';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-14, -22, 28, 38, 8);
-        ctx.fill();
-        ctx.stroke();
-        // Liquid inside
-        ctx.fillStyle = activePourBottle.color;
-        ctx.beginPath();
-        ctx.roundRect(-11, -10, 22, 24, 6);
-        ctx.fill();
-        // Neck
-        ctx.fillStyle = '#e0b354';
-        ctx.fillRect(-6, -30, 12, 8);
-        ctx.restore();
-      }
-
-      // Render Pouring Liquid Stream Drops
+      // Render Pouring Liquid Stream Drops & Splash Ripples
       for (let i = pourStreams.length - 1; i >= 0; i--) {
         const p = pourStreams[i];
         p.x += p.vx;
         p.y += p.vy;
-        if (p.y >= cy - 14) {
+        p.vy += 0.22; // gravity acceleration
+        if (p.y >= cy - 15) {
+          // Create small splash droplets when stream hits liquid surface
+          for (let sp = 0; sp < 2; sp++) {
+            splashDroplets.push({
+              x: p.x,
+              y: cy - 16,
+              vx: (Math.random() - 0.5) * 3.2,
+              vy: -1.8 - Math.random() * 2.2,
+              r: 2.5 + Math.random() * 2,
+              color: p.color,
+              alpha: 1
+            });
+          }
           pourStreams.splice(i, 1);
           continue;
         }
@@ -1187,12 +1285,96 @@
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      for (let i = splashDroplets.length - 1; i >= 0; i--) {
+        const d = splashDroplets[i];
+        d.x += d.vx;
+        d.y += d.vy;
+        d.vy += 0.25;
+        d.alpha -= 0.05;
+        if (d.alpha <= 0) { splashDroplets.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = d.alpha;
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     });
 
     Render.run(render);
     Runner.run(Runner.create(), engine);
 
-    // --- CORE MECHANICS ---
+    // --- POINTER-BASED REAL-TIME DRAG SYSTEM ---
+    function startDrag(e, type, item, sourceEl) {
+      e.preventDefault();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      dragState = {
+        active: true,
+        type: type,
+        item: item,
+        clientX: e.clientX,
+        clientY: e.clientY,
+        isOverCauldron: false,
+        pourProgress: 0,
+        sourceEl: sourceEl
+      };
+
+      if (sourceEl) sourceEl.classList.add('being-dragged');
+
+      const ghost = document.getElementById('held-bottle-ghost');
+      ghost.innerHTML = buildLargeBottleSVG(item.color);
+      ghost.style.display = 'block';
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+      ghost.style.transform = 'translate(-50%, -50%) rotate(-12deg) scale(1.12)';
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState.active) return;
+      dragState.clientX = e.clientX;
+      dragState.clientY = e.clientY;
+
+      const ghost = document.getElementById('held-bottle-ghost');
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+
+      if (dragState.type === 'bottled') {
+        const custZone = document.getElementById('customer-drop-zone');
+        const rect = custZone.getBoundingClientRect();
+        const isOverCust = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        custZone.classList.toggle('drag-hover', isOverCust);
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!dragState.active) return;
+
+      if (dragState.type === 'bottled') {
+        const custZone = document.getElementById('customer-drop-zone');
+        const rect = custZone.getBoundingClientRect();
+        const isOverCust = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        custZone.classList.remove('drag-hover');
+        if (isOverCust) {
+          deliverPotionToCustomer();
+        }
+      }
+
+      endDrag();
+    });
+
+    function endDrag() {
+      if (dragState.sourceEl) dragState.sourceEl.classList.remove('being-dragged');
+      dragState.active = false;
+      dragState.isOverCauldron = false;
+      dragState.pourProgress = 0;
+      document.getElementById('held-bottle-ghost').style.display = 'none';
+      document.getElementById('pour-progress-label').style.display = 'none';
+    }
+
+    // --- CORE POTION MECHANICS ---
     function getEssenceName(e) { return lang === 'en' ? e.en : e.tr; }
     function getPotionName(p) { return lang === 'en' ? p.en : p.tr; }
 
@@ -1212,17 +1394,17 @@
       else if (keyObj.type === 'skip') box.textContent = t.witchSkip;
     }
 
-    function pourEssenceIntoCauldron(essence) {
+    function completeEssencePour(essence) {
       if (cauldronItems.length >= 3) {
         setWitchSpeech({ type: 'full' });
         return;
       }
+      playSound('splash');
       cauldronItems.push(essence);
       brewedPotion = null;
       document.getElementById('btn-bottle').disabled = true;
       targetLiquidColor = essence.color;
-      triggerPourEffect(essence);
-      spawnSteamBurst(essence.color, 10);
+      spawnSteamBurst(essence.color, 16);
       updateCauldronUI();
       setWitchSpeech({ type: 'pour', item: essence });
     }
@@ -1235,24 +1417,20 @@
       playSound('brew');
       const ids = cauldronItems.map(i => i.id);
 
-      // 1. Check exact 3-ingredient secret match first
       let matched = SECRET_RECIPES.find(r =>
         r.ingredients.length === ids.length && r.ingredients.every(req => ids.includes(req))
       );
 
-      // 2. Check Main Grimoire Recipes
       if (!matched) {
         matched = GRIMOIRE_RECIPES.find(r => r.ingredients.every(req => ids.includes(req)));
       }
 
-      // 3. Check 2-ingredient Secret Recipes
       if (!matched) {
         matched = SECRET_RECIPES.find(r =>
           r.ingredients.length === 2 && r.ingredients.every(req => ids.includes(req))
         );
       }
 
-      // 4. Fallback Experimental Off-Book Potion
       if (!matched) {
         const lastColor = cauldronItems[cauldronItems.length - 1].color;
         matched = {
@@ -1269,7 +1447,7 @@
       brewedPotion = matched;
       targetLiquidColor = matched.color;
       document.getElementById('btn-bottle').disabled = false;
-      spawnSteamBurst(matched.color, 34);
+      spawnSteamBurst(matched.color, 36);
       updateCauldronUI();
       setWitchSpeech({ type: 'brewed', potion: matched });
     }
@@ -1286,7 +1464,6 @@
       station.classList.add('visible');
 
       setWitchSpeech({ type: 'bottled', potion: bottledPotion });
-      // Empty cauldron liquid after bottling
       cauldronItems = [];
       brewedPotion = null;
       targetLiquidColor = '#7b2cbf';
@@ -1369,11 +1546,22 @@
 
     function buildBottleSVG(color) {
       return `
-        <svg width="36" height="44" viewBox="0 0 40 48">
+        <svg width="36" height="44" viewBox="0 0 40 48" style="pointer-events:none;">
           <rect x="16" y="2" width="8" height="6" rx="2" fill="#d4a373"/>
           <rect x="14" y="7" width="12" height="4" rx="1.5" fill="#e0b354"/>
           <path d="M16 11 L16 18 L8 36 C6 40 9 45 14 45 L26 45 C31 45 34 40 32 36 L24 18 L24 11 Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="1.8"/>
           <path d="M10 31 L30 31 L31 36 C32 39 30 43 26 43 L14 43 C10 43 8 39 9 36 Z" fill="${color}"/>
+        </svg>
+      `;
+    }
+
+    function buildLargeBottleSVG(color) {
+      return `
+        <svg width="58" height="70" viewBox="0 0 40 48">
+          <rect x="16" y="2" width="8" height="6" rx="2" fill="#d4a373"/>
+          <rect x="14" y="7" width="12" height="4" rx="1.5" fill="#e0b354"/>
+          <path d="M16 11 L16 18 L8 36 C6 40 9 45 14 45 L26 45 C31 45 34 40 32 36 L24 18 L24 11 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2"/>
+          <path d="M10 30 L30 30 L31 36 C32 39 30 43 26 43 L14 43 C10 43 8 39 9 36 Z" fill="${color}"/>
         </svg>
       `;
     }
@@ -1391,7 +1579,6 @@
           if (!ess) return;
           const card = document.createElement('div');
           card.className = 'shelf-bottle';
-          card.draggable = true;
           card.innerHTML = `
             ${buildBottleSVG(ess.color)}
             <span class="bottle-name">${getEssenceName(ess)}</span>
@@ -1399,10 +1586,7 @@
               ${lang === 'en' ? ess.tagEn : ess.tagTr}
             </span>
           `;
-          card.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'essence', id: ess.id }));
-          });
-          card.addEventListener('click', () => pourEssenceIntoCauldron(ess));
+          card.addEventListener('pointerdown', (e) => startDrag(e, 'essence', ess, card));
           row.appendChild(card);
         });
 
@@ -1481,38 +1665,11 @@
       setWitchSpeech(witchMessageKey);
     }
 
-    // --- DRAG & DROP HANDLERS ---
-    stage.addEventListener('dragover', (e) => e.preventDefault());
-    stage.addEventListener('drop', (e) => {
-      e.preventDefault();
-      try {
-        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-        if (data.type === 'essence') {
-          const ess = ESSENCES.find(x => x.id === data.id);
-          if (ess) pourEssenceIntoCauldron(ess);
-        }
-      } catch (_) {}
-    });
-
+    // --- BOTTLED POTION POINTER DRAG ---
     const draggableFlask = document.getElementById('draggable-flask');
-    draggableFlask.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'bottled_potion' }));
-    });
-    draggableFlask.addEventListener('click', deliverPotionToCustomer);
-
-    const custDropZone = document.getElementById('customer-drop-zone');
-    custDropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      custDropZone.classList.add('drag-hover');
-    });
-    custDropZone.addEventListener('dragleave', () => custDropZone.classList.remove('drag-hover'));
-    custDropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      custDropZone.classList.remove('drag-hover');
-      try {
-        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-        if (data.type === 'bottled_potion') deliverPotionToCustomer();
-      } catch (_) {}
+    draggableFlask.addEventListener('pointerdown', (e) => {
+      if (!bottledPotion) return;
+      startDrag(e, 'bottled', bottledPotion, draggableFlask);
     });
 
     // --- BUTTON EVENTS ---
