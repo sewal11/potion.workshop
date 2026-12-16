@@ -10,7 +10,6 @@
   <style>
     :root {
       --bg-deep: #150b28;
-      --bg-mid: #241342;
       --bg-panel: rgba(28, 16, 52, 0.88);
       --gold: #f3c669;
       --gold-soft: rgba(243, 198, 105, 0.38);
@@ -32,8 +31,8 @@
       flex-direction: column;
     }
 
-    /* INTRO SCREEN */
-    .intro-overlay {
+    /* INTRO & GAME OVER OVERLAYS */
+    .overlay-screen {
       position: fixed;
       inset: 0;
       background:
@@ -49,12 +48,12 @@
       padding: 24px;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    .intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .overlay-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .intro-lang-bar { position: absolute; top: 22px; right: 26px; }
 
     .intro-card {
-      background: linear-gradient(160deg, rgba(38, 21, 71, 0.92), rgba(22, 12, 43, 0.95));
+      background: linear-gradient(160deg, rgba(38, 21, 71, 0.94), rgba(22, 12, 43, 0.96));
       border: 2px solid var(--gold);
       border-radius: 32px;
       padding: 36px 44px;
@@ -416,7 +415,7 @@
 
     .cauldron-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
-    /* FLOATING HELD BOTTLE ONLY (NO TEXT OVERLAY) */
+    /* FLOATING HELD BOTTLE ONLY */
     .held-bottle-ghost {
       position: fixed;
       pointer-events: none;
@@ -427,7 +426,7 @@
       filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
     }
 
-    /* SCORE LIGHT BEAM BURST */
+    /* SCORE / PENALTY LIGHT BEAM BURST */
     .light-beam-overlay {
       position: fixed;
       inset: 0;
@@ -447,13 +446,21 @@
       border-radius: 50%;
       filter: blur(8px);
     }
+    .light-beam-overlay.penalty .beam-rays {
+      background: radial-gradient(circle, rgba(255, 77, 109, 0.85) 0%, rgba(164, 19, 60, 0.4) 45%, transparent 72%);
+    }
     .beam-score-text {
       position: relative;
       font-family: 'Uncial Antiqua', cursive;
-      font-size: 2.7rem;
+      font-size: 2.5rem;
       color: #fffbe6;
       text-shadow: 0 0 20px #f3c669, 0 0 40px #ff6b9d;
       transform: translateY(15px);
+      text-align: center;
+    }
+    .light-beam-overlay.penalty .beam-score-text {
+      color: #ffe5ec;
+      text-shadow: 0 0 20px #ff4d6d, 0 0 40px #800f2f;
     }
 
     @keyframes beamFlash {
@@ -519,7 +526,7 @@
   <div class="held-bottle-ghost" id="held-bottle-ghost"></div>
 
   <!-- INTRO SCREEN -->
-  <div class="intro-overlay" id="intro-screen">
+  <div class="overlay-screen" id="intro-screen">
     <div class="intro-lang-bar">
       <button class="btn btn-lang" id="btn-lang-intro">🌐 EN / TR</button>
     </div>
@@ -558,7 +565,22 @@
     </div>
   </div>
 
-  <!-- SCORE LIGHT BEAM OVERLAY -->
+  <!-- GAME OVER SCREEN (WHEN REPUTATION REACHES 0) -->
+  <div class="overlay-screen hidden" id="gameover-screen">
+    <div class="intro-card">
+      <div style="font-size: 4rem;">🏚️🥀</div>
+      <h1 class="intro-title" id="ui-gameover-title">Shop Closed!</h1>
+      <p class="intro-sub" id="ui-gameover-desc">
+        Too many wrong potions ruined our shop's reputation! Granny Witch needs to clean the cauldron and start fresh.
+      </p>
+      <div class="badge" style="font-size: 1.1rem; padding: 8px 20px;">
+        ✨ <span id="ui-final-score-label">Final Score</span>: <span id="final-score-val">0</span>
+      </div>
+      <button class="btn-start" id="btn-restart-game">🔄 Play Again</button>
+    </div>
+  </div>
+
+  <!-- SCORE / PENALTY LIGHT BEAM OVERLAY -->
   <div class="light-beam-overlay" id="light-beam">
     <div class="beam-rays"></div>
     <div class="beam-score-text" id="beam-score-text">+50 SCORE! ✨</div>
@@ -693,6 +715,10 @@
         title: 'Potion Workshop',
         introDesc: "Welcome to Granny Witch's magical apothecary! Drag colorful essence bottles from the wooden shelves, tilt and pour them into the cauldron, brew mysterious potions, bottle your creation, and drag it to your customers!",
         startBtn: '🔥 Start Brewing',
+        gameoverTitle: 'Shop Closed!',
+        gameoverDesc: "Too many wrong potions ruined our shop's reputation! Granny Witch needs to clean the cauldron and start fresh.",
+        finalScoreLabel: 'Final Score',
+        restartBtn: '🔄 Play Again',
         score: 'Score',
         rep: 'Reputation',
         grimoireBtn: 'Grimoire',
@@ -722,13 +748,17 @@
         witchBottled: (name) => `"Bottled in glowing glass! Now drag ${name} over to the customer!"`,
         witchCleared: '"All clean and sparkling! Ready for a fresh brew."',
         witchSuccess: (name) => `"Splendid work! The customer loved the ${name}!"`,
-        witchFail: '"Oh dear! That wasn\'t what they asked for... Our reputation dropped!"',
+        witchFail: '"Oh dear! Wrong potion! We lost 25 Score and 1 Reputation!"',
         witchSkip: '"Next customer, step right up!"'
       },
       tr: {
         title: 'İksir Atölyesi',
         introDesc: 'Büyücü Nine\'nin sihirli dükkânına hoş geldin! Sağdaki ahşap raflardan iksir şişelerini tutup kazanın üzerine sürükle; şişe eğilip içindeki sıvıyı kazana döksün! Kaynat, şişele ve müşteriye sürükleyip ikram et!',
         startBtn: '🔥 Kaynatmaya Başla',
+        gameoverTitle: 'Dükkân Kapandı!',
+        gameoverDesc: 'Çok fazla yanlış iksir verdiğimiz için itibarımız tükendi! Büyücü Nine kazanı temizleyip yeniden başlamak istiyor.',
+        finalScoreLabel: 'Toplam Puan',
+        restartBtn: '🔄 Tekrar Oyna',
         score: 'Puan',
         rep: 'İtibar',
         grimoireBtn: 'Büyü Kitabı',
@@ -758,12 +788,12 @@
         witchBottled: (name) => `"Parlak şişeye doldu! Şimdi ${name} şişesini müşteriye sürükle!"`,
         witchCleared: '"Kazan tertemiz oldu. Yeni bir büyü hazırlayalım!"',
         witchSuccess: (name) => `"Aferin sana! Müşteri ${name} iksirine bayıldı!"`,
-        witchFail: '"Eyvah! Müşterinin istediği bu değildi... İtibarımız düştü!"',
+        witchFail: '"Eyvah! Yanlış iksir verdin! 25 Puan ve 1 İtibar kaybettik!"',
         witchSkip: '"Sıradaki müşteri buyursun!"'
       }
     };
 
-    // 10 SHELF BOTTLES (Harmonized Vibrant Palette)
+    // 10 SHELF BOTTLES
     const ESSENCES = [
       { id: 'cat_whisker', en: 'Feline Essence', tr: 'Kedi Özü', color: '#ff7aa8', tagEn: 'Morph', tagTr: 'Dönüşüm' },
       { id: 'honey_puff', en: 'Chubby Pumpkin', tr: 'Tombul Balkabağı', color: '#ffaa4c', tagEn: 'Plump', tagTr: 'Tombulluk' },
@@ -1453,10 +1483,11 @@
       setWitchSpeech({ type: 'cleared' });
     }
 
-    function triggerScoreBeam(points) {
+    function triggerLightBeam(text, isPenalty = false) {
       const beam = document.getElementById('light-beam');
       const txt = document.getElementById('beam-score-text');
-      txt.textContent = lang === 'en' ? `+${points} SCORE! ✨` : `+${points} PUAN! ✨`;
+      beam.classList.toggle('penalty', isPenalty);
+      txt.textContent = text;
       beam.classList.remove('active');
       void beam.offsetWidth;
       beam.classList.add('active');
@@ -1474,7 +1505,9 @@
         document.getElementById('score-count').textContent = score;
         document.getElementById('rep-count').textContent = rep;
 
-        triggerScoreBeam(c.reward);
+        const msg = lang === 'en' ? `+${c.reward} SCORE! ⭐ +1 REP` : `+${c.reward} PUAN! ⭐ +1 İTİBAR`;
+        triggerLightBeam(msg, false);
+
         av.textContent = c.transformedAvatar;
         av.style.transform = 'scale(1.24) rotate(8deg)';
         document.getElementById('cust-request').textContent = lang === 'en' ? c.okEn : c.okTr;
@@ -1489,15 +1522,42 @@
         }, 2600);
       } else {
         playSound('fail');
+        score = Math.max(0, score - 25);
         rep = Math.max(0, rep - 1);
+        document.getElementById('score-count').textContent = score;
         document.getElementById('rep-count').textContent = rep;
+
+        const msg = lang === 'en' ? `-25 SCORE! 💔 -1 REP` : `-25 PUAN! 💔 -1 İTİBAR`;
+        triggerLightBeam(msg, true);
+
         av.textContent = '🤢';
         av.style.transform = 'scale(1.12)';
         setWitchSpeech({ type: 'fail' });
 
         document.getElementById('bottled-station').classList.remove('visible');
         bottledPotion = null;
+
+        if (rep <= 0) {
+          setTimeout(() => {
+            document.getElementById('final-score-val').textContent = score;
+            document.getElementById('gameover-screen').classList.remove('hidden');
+          }, 1200);
+        }
       }
+    }
+
+    function resetGame() {
+      score = 0;
+      rep = 3;
+      currentCustomerIndex = 0;
+      bottledPotion = null;
+      document.getElementById('score-count').textContent = score;
+      document.getElementById('rep-count').textContent = rep;
+      document.getElementById('bottled-station').classList.remove('visible');
+      document.getElementById('gameover-screen').classList.add('hidden');
+      emptyCauldron();
+      renderCustomer();
+      setWitchSpeech({ type: 'welcome' });
     }
 
     // --- UI RENDERING & TRANSLATION ---
@@ -1608,6 +1668,10 @@
       document.getElementById('ui-intro-title').textContent = t.title;
       document.getElementById('ui-intro-desc').textContent = t.introDesc;
       document.getElementById('btn-start-game').textContent = t.startBtn;
+      document.getElementById('ui-gameover-title').textContent = t.gameoverTitle;
+      document.getElementById('ui-gameover-desc').textContent = t.gameoverDesc;
+      document.getElementById('ui-final-score-label').textContent = t.finalScoreLabel;
+      document.getElementById('btn-restart-game').textContent = t.restartBtn;
       document.getElementById('ui-header-title').textContent = t.title;
       document.getElementById('ui-score-label').textContent = t.score;
       document.getElementById('ui-rep-label').textContent = t.rep;
@@ -1651,6 +1715,8 @@
       document.getElementById('intro-screen').classList.add('hidden');
       playSound('brew');
     });
+
+    document.getElementById('btn-restart-game').addEventListener('click', resetGame);
 
     function toggleLanguage() {
       lang = lang === 'en' ? 'tr' : 'en';
